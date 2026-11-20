@@ -8,7 +8,7 @@
 - **docx-fill-images**：把截圖依序插進 docx 的「【此處貼圖】」佔位，自動配欄寬、裁 macOS 選單列、防尾端空白頁、產完自檢（佔位、圖片關聯、更新功能變數旗標）。只用 zipfile 改 XML，不經 python-docx 存檔。
 - **notebooklm**：透過 notebooklm-py CLI 操作 Google NotebookLM（建筆記本、加來源、問答、產生/下載各類產出）。轉載自 [teng-lin/notebooklm-py](https://github.com/teng-lin/notebooklm-py)（MIT 授權，v0.7.3），未修改。使用前需先安裝並登入：`uv tool install "notebooklm-py[browser]"` → `notebooklm login` → `notebooklm auth check --test --json`。登入憑證存在本機 `~/.notebooklm/`，請各自用自己的 Google 帳號登入，勿互相複製。
 
-- **pm-weekly-agenda**：從 Google Sheets 的議程總表＋值日生輪值表，自動排出 PM 週會議程 xlsx（主管列管專案上半場自動配時段、請假／出差標註、週二取消併週四、離職者專案改掛）。第一次使用請把 SKILL.md 開頭「固定來源」換成自己的兩個 Google Sheets 連結；需搭配 Google Drive 連接器讀取，產檔用 `scripts/generate_agenda.py`（需 openpyxl）。
+- **pm-weekly-agenda**：從 Google Sheets 的議程總表＋值日生輪值表，自動排出 PM 週會議程（主管列管專案上半場自動配時段、請假／出差標註、週二取消併週四、離職者專案改掛），並可把當週議程以「新增分頁」寫回議程試算表、建立當週簡報資料夾。第一次使用時 AI 會跟你要四項固定設定（兩份 Google Sheets 連結、簡報共用資料夾、Google OAuth 憑證路徑）並記在 SKILL.md 開頭，之後每次開工只確認有沒有變。需搭配 Google Drive 連接器讀取；產檔用 `scripts/generate_agenda.py`（需 openpyxl），寫回用 `scripts/push_to_sheet.py`（需 gspread、google-auth，只跑產檔可不裝）。
 - **system-test-screenshot**：用 Playwright 做系統實機測試＋紅框截圖佐證＋測試報告。依素材分四個流程（批次截頁／Word 測試步驟自動截圖／依需求或 bug 單自行設計測試／照測試計畫書逐項執行），內含多角色登入（session 復用、驗證碼人工輸入）、紅框標註、Excel 背景截圖、報告截圖格盤點，以及「通過／未通過／未執行／非缺陷」判定紀律。第一次使用請依 `roles.py` 開頭說明在該資料夾建立 `.env`（登入網址、欄位 selector、各角色帳密；勿進 git）；需 `pip install playwright pillow python-docx` 與 `playwright install chromium`，Excel 截圖限 macOS。
 - **project-file-index**：專案文件找檔助手。替專案資料夾（本機或雲端同步資料夾皆可）建檔名索引，秒查「某份文件放在哪」、判斷「哪個是最新版」並附理由、依自己的慣例歸檔。首次使用先用 `survey.py` 盤點資料夾結構與命名習慣（只讀），Claude 再依盤點結果出問卷，把你的整理邏輯寫成 `~/.file-index/我的慣例.md`，之後都照它運作；檔名判斷不出時用 `peek.py` 讀候選檔的版本歷史表、認出複製品；必要時才提議建知識庫（不一定要用 Obsidian）。永不刪檔、歸檔只複製。只需 Python 3（Windows 安裝時勾選 Add to PATH），PDF 內容讀取可選裝 `pypdf`。
 
@@ -28,6 +28,7 @@
 
 ### pm-weekly-agenda
 
+- **2026-11-20**：新增 Step 6「把當週議程新增分頁寫回試算表」（`scripts/push_to_sheet.py`，同名分頁中止不覆寫、備註與會議室沿用最近分頁）與當週雲端資料夾「先查再建」規則；config 新增 `upper_label_notes`、`absentees.note`、`upper_proxies` 一人代報多案；`lower_order_override` 漏列時報錯；開頭改為「固定設定」四項，未填先跟使用者索取、已填每次確認。
 - **2026-11-03**：收錄。
 
 ### docx-fill-images

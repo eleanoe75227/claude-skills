@@ -115,7 +115,7 @@ def apply_absentees(order, groups_dict, day, absentees):
     for name in order:
         hit = next((a for a in absentees if a['name'] == name and a['day'] == day), None)
         if hit:
-            notes[name] = ANNOTATIONS[(day, hit['type'])]
+            notes[name] = hit.get('note') or ANNOTATIONS[(day, hit['type'])]  # note可自訂註記文字
             movers.append(name)
         else:
             notes[name] = None
@@ -221,15 +221,16 @@ def main(config_path):
     tue_dict, thu_dict = dict(tue), dict(thu)
 
     # 代理報告：列管項目掛在owner名下、但由別人(如PM_J)上台報告，config格式 {"PM_J": {"owner": "PM_I", "keyword": "機關己"}}
-    proxies = cfg.get('upper_proxies') or {}
+    # 同一代理人可代報多案：值也可給list，例 {"PM_J": [{"owner": "PM_N", "keyword": "機關壬"}, {"owner": "PM_O", "keyword": "機關己"}]}
+    proxies = {k: (v if isinstance(v, list) else [v]) for k, v in (cfg.get('upper_proxies') or {}).items()}
 
     def find_listed_items(name):
         """一位PM這次可能有多個列管項目，全部收集回傳（不只第一個）"""
         if name in proxies:
-            p = proxies[name]
-            return [it for it in thu_dict.get(p['owner'], []) + tue_dict.get(p['owner'], [])
+            return [it for p in proxies[name]
+                    for it in thu_dict.get(p['owner'], []) + tue_dict.get(p['owner'], [])
                     if it['listed'] and p['keyword'] in it['raw']]
-        proxied_kw = [p['keyword'] for p in proxies.values() if p['owner'] == name]
+        proxied_kw = [p['keyword'] for ps in proxies.values() for p in ps if p['owner'] == name]
         return [it for it in thu_dict.get(name, []) + tue_dict.get(name, [])
                 if it['listed'] and not any(k in it['raw'] for k in proxied_kw)]
 
@@ -283,6 +284,9 @@ def main(config_path):
 
     lower_order_default = [n for n, _ in lower_groups]
     lower_order = cfg.get('lower_order_override') or lower_order_default
+    dropped = [n for n in lower_order_default if n not in lower_order]
+    if dropped:
+        raise RuntimeError(f"lower_order_override 漏列下半場PM（整組會消失）：{dropped}；本週不報整個人請改用exclude_pms")
     lower_order, thu_notes = apply_absentees(lower_order, dict(lower_groups), 'thu', absentees)
     lower_dict = dict(lower_groups)
 
@@ -291,6 +295,8 @@ def main(config_path):
     upper_dict = dict(upper_items)
     # 上半場轉貼分頁的專案文字可用config覆寫（總表用語跟主管會議列管名稱常不同），格式 {"PM_B": ["機關乙_...：成員B、成員C", ...]}
     upper_text = cfg.get('upper_text_override') or {}
+    # 上半場名字旁加註但照常佔時段（例：本人不在、由別人代報），格式 {"PM_N": "(由PM_J代為報告)"}
+    upper_label = cfg.get('upper_label_notes') or {}
 
     def name_label(name, notes):
         note = notes.get(name)
@@ -330,7 +336,7 @@ def main(config_path):
     agenda.cell(row=r, column=1, value='週四報告(上半場主管)').font = FONT_TITLE
     r += 2
     for name, its in upper_items:
-        agenda.cell(row=r, column=1, value=name).font = FONT_NAME
+        agenda.cell(row=r, column=1, value=name + upper_label.get(name, '')).font = FONT_NAME
         style_row(agenda, r, is_name=True)
         r += 1
         for it in its:
@@ -418,7 +424,7 @@ def main(config_path):
                 r = write_line(ws, r, name_label(name, upper_notes))
             else:
                 t_end = t + n_items(name) * MIN_PER_ITEM
-                r = write_line(ws, r, f"{name} {t // 60}:{t % 60:02d}-{t_end // 60}:{t_end % 60:02d}")
+                r = write_line(ws, r, f"{name}{upper_label.get(name, '')} {t // 60}:{t % 60:02d}-{t_end // 60}:{t_end % 60:02d}")
                 t = t_end
             texts = upper_text.get(name) or [strip_num(it['raw']) for it in upper_dict[name]]
             for idx, text in enumerate(texts, 1):
