@@ -27,6 +27,11 @@
       <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/system-test-screenshot/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/system-test-screenshot.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./system-test-screenshot/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
+      <td valign="top"><a href="./issue-triage"><strong>報修處理</strong></a><br><code>issue-triage</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>一案一頁設定</strong>｜主流程共用，每個專案只填來源、登記表、環境、開單與回覆格式</li><li><strong>人只顧關卡</strong>｜AI 登記、分類附依據、重現、擬草稿；寄信、開單、正式環境寫入一定先給人看</li><li><strong>登記表不寫亂</strong>｜附 xlsx 讀寫腳本：下拉值檢查、只追加、寫前備份寫後讀回；另附 IMAP 未讀／標已讀</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/issue-triage/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/issue-triage.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./issue-triage/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
       <td valign="top"><a href="./project-file-index"><strong>專案文件找檔助手</strong></a><br><code>project-file-index</code><br>📖 有說明簡報</td>
       <td valign="top"><ul><li><strong>秒查檔案位置</strong>｜只讀檔名建索引，數萬檔數秒重掃，回完整路徑</li><li><strong>判斷最新版並說理由</strong>｜版號→檔名日期→修改時間，判斷不出再看版本歷史表，最後由你選</li><li><strong>照你的慣例歸檔</strong>｜首次問卷學整理習慣；歸檔只複製、同名不覆蓋、永不刪除</li></ul></td>
       <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/project-file-index/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/project-file-index.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./project-file-index/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
@@ -72,6 +77,10 @@
 更新任何 skill 後，執行 `python3 tools/build_zips.py` 重產 `downloads/` 的 ZIP 再推送。
 
 ## 更新紀錄
+
+### issue-triage
+
+- **2026-12-12**：收錄：收件到結案的報修流程、專案設定頁範本與虛構範例、登記表讀寫（tracker.py）與信件夾未讀（mail_unread.py）腳本、說明簡報 `intro.html`（7 頁）。
 
 ### project-file-index
 
