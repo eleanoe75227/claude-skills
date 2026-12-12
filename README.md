@@ -1,20 +1,75 @@
 # claude-skills
 
-可分享的 Claude Code skills，內容已去識別化（不含客戶名稱、契約內容等業務機敏資訊），供下載、參考、自行調整使用。
+給同事用的 Claude Code skills，內容已去識別化（不含客戶名稱、契約內容等業務機敏資訊）。<br>
+**第一次來：先點「說明簡報 線上看」了解這個 skill 適不適合你，再下載 ZIP。**
 
-## 目前收錄
+---
 
-- **test-plan-builder**：依RFP需求、SA文件、會議紀錄與驗收條款，建立可雙向追溯的測試計畫。詳見該資料夾內的 SKILL.md。
-- **docx-fill-images**：把截圖依序插進 docx 的「【此處貼圖】」佔位，自動配欄寬、裁 macOS 選單列、防尾端空白頁、產完自檢（佔位、圖片關聯、更新功能變數旗標）。只用 zipfile 改 XML，不經 python-docx 存檔。
-- **notebooklm**：透過 notebooklm-py CLI 操作 Google NotebookLM（建筆記本、加來源、問答、產生/下載各類產出）。轉載自 [teng-lin/notebooklm-py](https://github.com/teng-lin/notebooklm-py)（MIT 授權，v0.7.3），未修改。使用前需先安裝並登入：`uv tool install "notebooklm-py[browser]"` → `notebooklm login` → `notebooklm auth check --test --json`。登入憑證存在本機 `~/.notebooklm/`，請各自用自己的 Google 帳號登入，勿互相複製。
+## 工具總覽
 
-- **pm-weekly-agenda**：從 Google Sheets 的議程總表＋值日生輪值表，自動排出 PM 週會議程（主管列管專案上半場自動配時段、請假／出差標註、週二取消併週四、離職者專案改掛），並可把當週議程以「新增分頁」寫回議程試算表、建立當週簡報資料夾。第一次使用時 AI 會跟你要四項固定設定（兩份 Google Sheets 連結、簡報共用資料夾、Google OAuth 憑證路徑）並記在 SKILL.md 開頭，之後每次開工只確認有沒有變。需搭配 Google Drive 連接器讀取；產檔用 `scripts/generate_agenda.py`（需 openpyxl），寫回用 `scripts/push_to_sheet.py`（需 gspread、google-auth，只跑產檔可不裝）。
-- **system-test-screenshot**：用 Playwright 做系統實機測試＋紅框截圖佐證＋測試報告。依素材分四個流程（批次截頁／Word 測試步驟自動截圖／依需求或 bug 單自行設計測試／照測試計畫書逐項執行），內含多角色登入（session 復用、驗證碼人工輸入）、紅框標註、Excel 背景截圖、報告截圖格盤點，以及「通過／未通過／未執行／非缺陷」判定紀律。第一次使用請依 `roles.py` 開頭說明在該資料夾建立 `.env`（登入網址、欄位 selector、各角色帳密；勿進 git）；需 `pip install playwright pillow python-docx` 與 `playwright install chromium`，Excel 截圖限 macOS。
-- **project-file-index**：專案文件找檔助手。替專案資料夾（本機或雲端同步資料夾皆可）建檔名索引，秒查「某份文件放在哪」、判斷「哪個是最新版」並附理由、依自己的慣例歸檔。首次使用先用 `survey.py` 盤點資料夾結構與命名習慣（只讀），Claude 再依盤點結果出問卷，把你的整理邏輯寫成 `~/.file-index/我的慣例.md`，之後都照它運作；檔名判斷不出時用 `peek.py` 讀候選檔的版本歷史表、認出複製品；必要時才提議建知識庫（不一定要用 Obsidian）。永不刪檔、歸檔只複製。只需 Python 3（Windows 安裝時勾選 Add to PATH），PDF 內容讀取可選裝 `pypdf`。
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="190">Skill</th>
+      <th align="left">重點功能</th>
+      <th align="center" width="150">看說明／下載</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top"><a href="./test-plan-builder"><strong>測試計畫產製（RFP 可追溯）</strong></a><br><code>test-plan-builder</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>每條案例指得出依據</strong>｜依 RFP、SA 文件、會議紀錄、驗收條款寫，不讓 AI 腦補步驟</li><li><strong>雙向孤兒檢查</strong>｜抓出 SA 多寫、憑 RFP 猜、RFP 沒案例的項目，去留由 PM 判斷</li><li><strong>SA 回饋逐條核對</strong>｜抽出反黃／註解，改完自動檢查有沒有殘留</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/test-plan-builder/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/test-plan-builder.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./test-plan-builder/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./system-test-screenshot"><strong>系統功能測試截圖</strong></a><br><code>system-test-screenshot</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>Playwright 實機測試</strong>｜多角色登入、逐步操作、紅框標註截圖、插回 Word</li><li><strong>四種流程</strong>｜批次截頁／Word 步驟自動截圖／自行設計測試／照測試計畫書執行</li><li><strong>判定紀律</strong>｜通過／未通過／未執行／非缺陷分清楚，對外報告與對內彙整分開</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/system-test-screenshot/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/system-test-screenshot.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./system-test-screenshot/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./project-file-index"><strong>專案文件找檔助手</strong></a><br><code>project-file-index</code></td>
+      <td valign="top"><ul><li><strong>秒查檔案位置</strong>｜替專案資料夾建檔名索引，查某份文件放在哪</li><li><strong>判斷最新版</strong>｜附理由說明哪個是最新版、認出複製品</li><li><strong>依自己的慣例歸檔</strong>｜先盤點＋問卷建立個人慣例；永不刪檔</li></ul></td>
+      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/project-file-index.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./project-file-index/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./pm-weekly-agenda"><strong>PM 週會議程排程</strong></a><br><code>pm-weekly-agenda</code></td>
+      <td valign="top"><ul><li><strong>自動排議程</strong>｜讀議程總表＋值日生輪值表，排出當週議程</li><li><strong>寫回試算表</strong>｜當週議程以新增分頁寫回，建立當週簡報資料夾</li></ul></td>
+      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/pm-weekly-agenda.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./pm-weekly-agenda/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./docx-fill-images"><strong>Word 補圖</strong></a><br><code>docx-fill-images</code></td>
+      <td valign="top"><ul><li><strong>依序插圖</strong>｜把截圖插進 docx 的「【此處貼圖】」佔位，自動配欄寬</li><li><strong>產完自檢</strong>｜防空白頁、檢查佔位與更新功能變數旗標</li></ul></td>
+      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/docx-fill-images.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./docx-fill-images/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+    <tr>
+      <td valign="top"><a href="./notebooklm"><strong>NotebookLM 操作（轉載）</strong></a><br><code>notebooklm</code></td>
+      <td valign="top"><ul><li><strong>CLI 操作 NotebookLM</strong>｜建筆記本、加來源、問答、產生與下載各類產出</li><li><strong>上游原檔</strong>｜轉載自 teng-lin/notebooklm-py（MIT），未修改</li></ul></td>
+      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/notebooklm.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./notebooklm/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+    </tr>
+  </tbody>
+</table>
 
-## 使用方式
+> 📖 **說明簡報**：每個資料夾裡的 `intro.html` 就是說明簡報（給人看的）；`SKILL.md` 是給 AI 讀的操作規則。<br>
+> 線上看是透過 htmlpreview 轉成網頁；打不開時，下載 ZIP 解開後用瀏覽器開 `intro.html` 也一樣（← → 翻頁）。
 
-複製對應資料夾到你的 `.claude/skills/` 底下即可。有附 `intro.html` 的 skill，先用瀏覽器打開看說明簡報（← → 翻頁），確認適不適合你再裝。內容供參考與調整，實際使用時請依自己專案的素材與情境判斷，不保證直接適用。
+## 安裝三步
+
+1. 點表格裡的 **Skill ZIP** 下載。
+2. 解壓縮，把整個資料夾（例如 `test-plan-builder/`）放進你專案的 `.claude/skills/` 底下。
+3. 開 Claude Code，直接用一般說法交辦（例如「幫我寫測試計畫」），AI 會自己載入這個 skill，並先告訴你要準備哪些資料。
+
+內容供參考與調整，實際使用時請依自己專案的素材與情境判斷，不保證直接適用。
+
+## 各 skill 補充
+
+- **notebooklm**：使用前需先安裝並登入：`uv tool install "notebooklm-py[browser]"` → `notebooklm login` → `notebooklm auth check --test --json`。登入憑證存在本機 `~/.notebooklm/`，請各自用自己的 Google 帳號登入，勿互相複製。
+- **pm-weekly-agenda**：第一次使用時 AI 會跟你要四項固定設定（兩份 Google Sheets 連結、簡報共用資料夾、Google OAuth 憑證路徑）；產檔需 openpyxl，寫回試算表需 gspread、google-auth。
+- **system-test-screenshot**：第一次使用請依 `roles.py` 開頭說明建立 `.env`（登入網址、欄位 selector、各角色帳密；勿進 git）；需 `pip install playwright pillow python-docx` 與 `playwright install chromium`，Excel 截圖限 macOS。
+- **project-file-index**：只需 Python 3（Windows 安裝時勾選 Add to PATH），PDF 內容讀取可選裝 `pypdf`。
+
+## 維護說明
+
+更新任何 skill 後，執行 `python3 tools/build_zips.py` 重產 `downloads/` 的 ZIP 再推送。
 
 ## 更新紀錄
 
