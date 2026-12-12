@@ -3,17 +3,19 @@
 """測試報告 docx 截圖格盤點（流程D 用）。
 每輪補圖後跑一次，取代手動數「剩幾格」，數字直接貼對內彙整／回報使用者。
 
-格式假設：一需求一張表，某列第一格是項目編號（如 2-1、115-7），最後一列是截圖列；
+格式假設：一需求一張表，某列第一格是項目編號（如 2-1、101-7），最後一列是截圖列；
 截圖列內「一般文字段落」＝格子標題，標題段或其後段落有圖＝已插圖；
 藍字【截圖】…＝待補；【說明】…＝以文字說明代替；紅字【請SA確認】另計。
 
-用法：python3 report_status.py <報告.docx> [--detail]
+用法：python3 report_status.py <報告.docx> [--detail] [--id 正規式]
+  --id：項目編號格式（預設 "^(\\d{3}-\\d{1,2}|\\d-\\d)$"，例如 2-1、101-7）；
+        你的報告編號長得不一樣就自己指定，例：--id "^TC-\\d+$"
 """
 import sys, re
 from docx import Document
 from docx.oxml.ns import qn
 
-ID=re.compile(r"^(\d{3}-\d{1,2}|\d-\d)$")
+ID=re.compile(r"^(\d{3}-\d{1,2}|\d-\d)$")  # 可用 --id 覆寫
 
 def paras(cell):
     for p in cell._tc.iter(qn("w:p")):
@@ -43,6 +45,8 @@ def scan(tbl):
 
 def main():
     if len(sys.argv)<2: sys.exit(__doc__)
+    global ID
+    if "--id" in sys.argv: ID=re.compile(sys.argv[sys.argv.index("--id")+1])
     doc=Document(sys.argv[1]); detail="--detail" in sys.argv
     tot={"圖":0,"待補":0,"說明":0,"空白":0}; sa_tot=0
     print(f"{'項目':<8}{'圖':>3}{'待補':>4}{'說明':>4}{'空白':>4}{'SA':>4}")

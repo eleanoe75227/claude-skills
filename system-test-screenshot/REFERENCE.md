@@ -28,6 +28,13 @@
 | select2 下拉 | 點 `#select2-<id>-container` → `.select2-search__field` 打字 → 點 `.select2-results__option` | 原生 select 沒有 option，`select_option` 無效 |
 | 隱藏的檔案上傳 | `input[type=file]` 直接 `set_input_files` | 每檔等上傳 POST 回 200 |
 | 換頁會先 ajax 存檔 | 之後 `wait_for_url(...)`＋`networkidle` | 否則報 "page is navigating" |
+| 提示框遮罩 | 確定鈕用 JS click（`pg.evaluate("document.querySelector('#xxx-ok').click()")`） | 半透明遮罩層會擋住之後所有 click |
+| 唯讀日期選擇器 | JS 設值後 `dispatchEvent(new Event('change'))` | readonly 欄位不能 `fill`；只設 value 不觸發 change，存檔會吃不到 |
+| 多選下拉外掛 | 用外掛自己的 API 設值（例：`jQuery(s).multipleSelect('setSelects',[值])`） | 直接改原生 select 畫面不會更新 |
+| 長得像按鈕的 div | `div.btn[onclick*=...]` | 不是 `<button>`，`get_by_role('button')` 找不到 |
+| 無頭模式偶爾不開 modal | 點擊後檢查 modal 是否顯示，沒有就 `jQuery('#xxx').modal('show')` | 有頭模式正常、無頭偶發，別當成功能壞掉 |
+| 下載是 data: URI | 從 `a[href^='data:']` 取出 base64 自己解碼存檔 | `expect_download()` 接不到 |
+| 點了會重載頁面的元素（置頂、收藏） | 點完先等 `networkidle` 再讀狀態 | 否則讀到重載前的舊值 |
 
 > 新偵察到的 selector：加進對應系統的表（含備註），下次才不用再偵察。
 
@@ -57,7 +64,7 @@ for e in page.evaluate(js): print(e)
 - 系統「匯出Excel」常是 **HTML 表格＋假副檔名 .xls/.xlsx**：Chromium 渲染無樣式、pandas 轉檔表頭會跑掉 → 都不採用。
 - 正解：`open -g` 背景開真 Excel（不搶焦點）→ System Events 點掉「格式與副檔名不相符」對話框（按鈕名**用 starts with "是"/"Yes" 比對**，不設 frontmost）→ Quartz `CGWindowListCopyWindowInfo` 取**最大面積**視窗ID（排除小對話框）→ `screencapture -x -o -l <ID>` 抓**視窗內容緩衝**（被遮擋/在背景也截得到）。
 - **權限（一次性）**：執行腳本的終端機 App 需在「系統設定→隱私權與安全性」勾**螢幕錄製**＋**輔助使用**。螢幕錄製要重開 App 才生效。
-- 沒有 Quartz 時：`soffice --convert-to html` → Playwright 開 html 截圖（轉 PDF 會列高不撐開、文字疊字）。
+- Windows／Linux 或沒有 Quartz 時：`soffice --convert-to html` → Playwright 開 html 截圖（轉 PDF 會列高不撐開、文字疊字）。
 
 ## 5. 踩雷記錄（別再犯）
 | 雷 | 教訓 |
@@ -75,6 +82,10 @@ for e in page.evaluate(js): print(e)
 | 畫面全無樣式（手機版排版） | 無頭 Chromium 的 UA 含 HeadlessChrome 被判成行動裝置 → new_context 加桌機 `user_agent` |
 | 多角色測試 | 每個帳號各存一份 session；先確認各角色帳號不是同一組（只比對、不印出）→ `roles.py --check` |
 | 登入失敗但沒有任何訊息 | 某些系統帳密錯誤只是 302 回登入頁 → 先懷疑密碼過期 |
+| 只照選單 API 回傳的網址直接開頁，打不開就報 bug | 網址可能少參數或需要先進上一層 → 判定頁面打不開前，實際從畫面選單點一次 |
+| 伺服器回「格式錯誤」但畫面只顯示「必填未填寫」 | 畫面訊息不一定是真正原因 → 欄位格式（年月、日期、時間間隔）照欄位實際接受的格式填 |
+| LibreOffice 轉 PDF 頁數不穩 | 同一檔可能轉出不同頁數 → 只當粗看；頁碼與分頁以 Word 為準 |
+| 開視窗、刪除確認框順手按確定 | 測試資料被改掉 → 未同意寫入前，開視窗截完一律取消，刪除確認絕不按確定 |
 
 ### 判定類常見誤判
 | 雷 | 教訓 |
@@ -91,3 +102,9 @@ for e in page.evaluate(js): print(e)
 
 ## 6. 擴充到新系統
 `.env` 填好登入頁、首頁、成功判斷字串、帳密欄 selector 與各角色帳密 → `python3 roles.py --check` → `python3 roles.py admin` 登入一次 → 在 §1 開一節記錄該系統 selector。登入流程特殊（多步驟、單一簽入轉導）時，複製 roles.py 另寫一支登入模組，介面維持 `get(p, role)`。
+
+第一次接新系統的順序：①確認環境（測試機／正式機）與連線 ②設定 `.env` 並登入一次 ③用偵察範本找出常用頁面的 selector，寫進 §1 ④截圖時同時用程式抓畫面文字（清單、麵包屑、選單），寫說明比看圖轉述準；只有圖示的按鈕抓不到字，要開圖目視補。
+
+**閒置很快就登出的系統**：寫一支常駐腳本，登入一次後開著瀏覽器，監看一個 jobs 資料夾；要做的操作寫成小腳本丟進去，由常駐腳本用同一個登入狀態執行。這樣驗證碼只要輸一次。
+
+**系統有「代登／切換身分」功能時**（管理員可用其他帳號身分登入）：多角色測試優先用它，不必每個角色都要一組帳密；切換身分常會開新分頁，用 `ctx.expect_page()` 接。

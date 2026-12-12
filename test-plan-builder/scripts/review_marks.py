@@ -7,8 +7,15 @@
 
 標記種類：反黃(或其他螢光色)、非黑色文字（審閱者說明）、Word註解（含被註解的文字）、追蹤修訂(插入/刪除)。
 註解與說明文字無法自動判斷「改好了沒」，請依 extract 結果逐條寫成可檢查的條件（見 sa_feedback_verification.md）。
+需要 lxml（pip install lxml）。Windows／macOS／Linux 皆可執行。
 """
 import sys, re, zipfile
+
+try:  # Windows 主控台預設非 UTF-8
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 from lxml import etree
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -110,6 +117,8 @@ def cmd_residual(path, news, color="yellow"):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 3 or sys.argv[1] not in ("extract", "residual") or (sys.argv[1] == "residual" and len(sys.argv) < 4):
+        sys.exit(__doc__)
     if sys.argv[1] == "extract":
         cmd_extract(sys.argv[2])
     elif sys.argv[1] == "residual":

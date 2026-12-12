@@ -10,7 +10,7 @@
   ④ 總時限：--max 秒（預設 300）
 
 用法：
-  python3 assist_login.py <起始網址> <輸出資料夾> [--host app.example.gov.tw] [--stop 查無,失敗] [--idle 60] [--max 300]
+  python3 assist_login.py <起始網址> <輸出資料夾> [--host app.example.com] [--stop 查無,失敗] [--idle 60] [--max 300]
 輸出：<輸出資料夾>/NN_<說明>_page.png、url_log.txt（每步網址）。
 ⚠ 正式機截圖常含身分證字號、使用者帳號 → 插報告前先打碼；不能用的原圖移到 `_勿用/`（見 SKILL.md 資安底線）。
 """
