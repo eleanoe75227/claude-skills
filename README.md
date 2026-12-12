@@ -1,7 +1,7 @@
 # claude-skills
 
 給同事用的 Claude Code skills，內容已去識別化（不含客戶名稱、契約內容等業務機敏資訊）。<br>
-**第一次來：先點「說明簡報 線上看」了解這個 skill 適不適合你，再下載 ZIP。**
+**第一次來：每個 skill 都有說明簡報，先點「說明簡報 線上看」了解這個 skill 適不適合你，再下載 ZIP。**
 
 ---
 
@@ -27,24 +27,24 @@
       <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/system-test-screenshot/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/system-test-screenshot.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./system-test-screenshot/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
-      <td valign="top"><a href="./project-file-index"><strong>專案文件找檔助手</strong></a><br><code>project-file-index</code></td>
-      <td valign="top"><ul><li><strong>秒查檔案位置</strong>｜替專案資料夾建檔名索引，查某份文件放在哪</li><li><strong>判斷最新版</strong>｜附理由說明哪個是最新版、認出複製品</li><li><strong>依自己的慣例歸檔</strong>｜先盤點＋問卷建立個人慣例；永不刪檔</li></ul></td>
-      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/project-file-index.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./project-file-index/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+      <td valign="top"><a href="./project-file-index"><strong>專案文件找檔助手</strong></a><br><code>project-file-index</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>秒查檔案位置</strong>｜只讀檔名建索引，數萬檔數秒重掃，回完整路徑</li><li><strong>判斷最新版並說理由</strong>｜版號→檔名日期→修改時間，判斷不出再看版本歷史表，最後由你選</li><li><strong>照你的慣例歸檔</strong>｜首次問卷學整理習慣；歸檔只複製、同名不覆蓋、永不刪除</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/project-file-index/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/project-file-index.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./project-file-index/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
-      <td valign="top"><a href="./pm-weekly-agenda"><strong>PM 週會議程排程</strong></a><br><code>pm-weekly-agenda</code></td>
-      <td valign="top"><ul><li><strong>自動排議程</strong>｜讀議程總表＋值日生輪值表，排出當週議程</li><li><strong>寫回試算表</strong>｜當週議程以新增分頁寫回，建立當週簡報資料夾</li></ul></td>
-      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/pm-weekly-agenda.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./pm-weekly-agenda/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+      <td valign="top"><a href="./pm-weekly-agenda"><strong>PM 週會議程排程</strong></a><br><code>pm-weekly-agenda</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>自動讀表排議程</strong>｜讀重點專案、專案總表、值日生輪值表，列管專案自動對到 PM</li><li><strong>每週一次問齊</strong>｜日期、請假出差、上半場順序、人員異動、值日生代班，開工一次問完</li><li><strong>只新增不覆寫</strong>｜當週議程以新增分頁寫回試算表，同名分頁就中止；當週雲端資料夾先查再建</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/pm-weekly-agenda/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/pm-weekly-agenda.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./pm-weekly-agenda/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
-      <td valign="top"><a href="./docx-fill-images"><strong>Word 補圖</strong></a><br><code>docx-fill-images</code></td>
-      <td valign="top"><ul><li><strong>依序插圖</strong>｜把截圖插進 docx 的「【此處貼圖】」佔位，自動配欄寬</li><li><strong>產完自檢</strong>｜防空白頁、檢查佔位與更新功能變數旗標</li></ul></td>
-      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/docx-fill-images.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./docx-fill-images/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+      <td valign="top"><a href="./docx-fill-images"><strong>Word 補圖</strong></a><br><code>docx-fill-images</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>截圖依序就位</strong>｜一行指令把截圖換進全部【此處貼圖】，圖寬自動配合欄寬</li><li><strong>版面不跑掉</strong>｜裁 macOS 選單列、縮掉多出的空白頁，頁首頁尾原封不動</li><li><strong>產完自檢</strong>｜檢查佔位都換掉、圖片關聯沒斷、沒有開檔更新功能變數旗標</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/docx-fill-images/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/docx-fill-images.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./docx-fill-images/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
-      <td valign="top"><a href="./notebooklm"><strong>NotebookLM 操作（轉載）</strong></a><br><code>notebooklm</code></td>
-      <td valign="top"><ul><li><strong>CLI 操作 NotebookLM</strong>｜建筆記本、加來源、問答、產生與下載各類產出</li><li><strong>上游原檔</strong>｜轉載自 teng-lin/notebooklm-py（MIT），未修改</li></ul></td>
-      <td align="center" valign="top"><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/notebooklm.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./notebooklm/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
+      <td valign="top"><a href="./notebooklm"><strong>NotebookLM 操作（轉載）</strong></a><br><code>notebooklm</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>CLI 操作 NotebookLM</strong>｜建筆記本、批次加來源、問答，一句話交代</li><li><strong>網頁版拿不到的格式</strong>｜簡報下載 .pptx、測驗匯出 JSON／Markdown、資料表匯出 CSV</li><li><strong>上游原檔</strong>｜轉載自 teng-lin/notebooklm-py（MIT），未修改；用自己的 Google 帳號登入</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/notebooklm/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/notebooklm.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./notebooklm/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
   </tbody>
 </table>
@@ -75,6 +75,7 @@
 
 ### project-file-index
 
+- **2026-12-12**：新增說明簡報 `intro.html`（7 頁）。
 - **2026-11-09**：收錄（以 6.8 萬檔資料夾驗證：盤點約 3 秒、建索引約 2 秒；Windows 實機待同事試跑回饋）。
 
 ### system-test-screenshot
@@ -90,15 +91,18 @@
 
 ### pm-weekly-agenda
 
+- **2026-12-12**：新增說明簡報 `intro.html`（7 頁）。
 - **2026-11-20**：新增 Step 6「把當週議程新增分頁寫回試算表」（`scripts/push_to_sheet.py`，同名分頁中止不覆寫、備註與會議室沿用最近分頁）與當週雲端資料夾「先查再建」規則；config 新增 `upper_label_notes`、`absentees.note`、`upper_proxies` 一人代報多案；`lower_order_override` 漏列時報錯；開頭改為「固定設定」四項，未填先跟使用者索取、已填每次確認。
 - **2026-11-03**：收錄。
 
 ### docx-fill-images
 
+- **2026-12-12**：新增說明簡報 `intro.html`（7 頁）。
 - **2026-10-28**：收錄。
 
 ### notebooklm
 
+- **2026-12-12**：新增說明簡報 `intro.html`（7 頁）。
 - **2026-10-10**：收錄（上游 notebooklm-py v0.7.3 原檔）。
 
 ### test-plan-builder

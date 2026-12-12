@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NotebookLM 操作 skill 說明</title>
+<style>
+:root{
+  --canvas:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --ink2:#6E6E73; --ink3:#86868B;
+  --navy:#1F3A5F; --blue:#2E5C8A; --orange:#C06A1F;
+  --tint-blue:#EAF1F8; --tint-orange:#FBF1E6; --tint-green:#E8F4EF; --tint-gray:#EDEDF0;
+  --ai:#2E6FB0; --hu:#C06A1F; --sa:#2E8B6A; --ext:#8E8E93;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.07);
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B1426;overflow:hidden;
+  font-family:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","微軟正黑體",sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;touch-action:none}
+#viewport{position:fixed;inset:0;display:grid;place-items:center;grid-template-columns:100%;grid-template-rows:100%}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--canvas);transform-origin:center;border-radius:6px}
+#track{position:absolute;inset:0;display:flex;will-change:transform}
+.slide{position:relative;flex:0 0 1280px;height:720px;overflow:hidden;background:var(--canvas)}
+
+.head{position:absolute;left:56px;top:38px;right:80px}
+.eyebrow{font-size:14px;font-weight:700;color:var(--ink3);letter-spacing:.02em;margin-bottom:6px}
+.title{font-size:34px;line-height:1.12;font-weight:700;letter-spacing:-.02em}
+.sub{margin-top:8px;font-size:17px;color:var(--ink2)}
+.foot{position:absolute;left:56px;bottom:20px;font-size:12px;color:var(--ink3);max-width:760px}
+.body{position:absolute;left:56px;right:56px;top:146px;bottom:64px;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:16px}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.tip{display:flex;align-items:center;gap:12px;padding:16px 24px;border-radius:12px;background:rgba(0,0,0,.04);font-size:19px;line-height:1.45}
+.tip::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--orange)}
+
+.st{opacity:0;transform:translateY(14px);transition:opacity 420ms cubic-bezier(.2,.8,.2,1),transform 520ms cubic-bezier(.2,.8,.2,1)}
+.slide.in .st{opacity:1;transform:none}
+.count .more{margin-left:6px;color:var(--orange);font-weight:700}
+
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;color:#fff;white-space:nowrap}
+.tag.ai{background:var(--ai)} .tag.hu{background:var(--hu)} .tag.sa{background:var(--sa)} .tag.ext{background:var(--ext)}
+.legend{display:flex;gap:16px;align-items:center;font-size:15px;color:var(--ink2)}
+
+/* 封面 */
+.cover{background:#0B1426;color:#fff}
+.cover .glow{position:absolute;border-radius:50%;filter:blur(110px);opacity:.9}
+.cover .g1{width:620px;height:620px;right:-120px;top:-220px;background:#2E5C8A}
+.cover .g2{width:520px;height:520px;right:-60px;bottom:-260px;background:#C06A1F;opacity:.85}
+.cover .g3{width:560px;height:560px;left:-260px;bottom:-280px;background:#1F3A5F}
+.cover .ct{position:absolute;left:96px;top:150px;right:96px;z-index:1}
+.cover h1{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.cover p{margin-top:22px;font-size:24px;color:#C9D6E4}
+.cover .rule{margin-top:30px;width:96px;height:4px;border-radius:2px;background:var(--orange)}
+.cover .meta{position:absolute;left:96px;bottom:48px;font-size:15px;color:#9FB3C9;z-index:1}
+.glass-chip{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.cover .kpis{margin-top:40px;display:flex;gap:48px}
+.cover .kpi b{display:block;font-size:44px;font-weight:700;letter-spacing:-.02em}
+.cover .kpi span{font-size:15px;color:#9FB3C9}
+.cover code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:rgba(255,255,255,.12);padding:2px 10px;border-radius:8px}
+
+/* 數字卡 */
+.hero{padding:20px 24px;display:flex;flex-direction:column;gap:6px}
+.hero .n{font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hero .n small{font-size:20px;font-weight:700;margin-left:4px;color:var(--ink2)}
+.hero .l{font-size:16px;color:var(--ink2);line-height:1.45}
+.ctitle{font-size:16px;font-weight:700;color:var(--ink2);margin-bottom:8px}
+
+/* 三欄卡 */
+.route{flex:1;min-width:0;padding:26px 26px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.route h3{font-size:27px;font-weight:700;letter-spacing:-.01em}
+.route .w{font-size:19px;color:var(--ink2);line-height:1.6}
+.route .to{margin-top:10px;font-size:19px;font-weight:700;padding:14px 16px;border-radius:10px}
+
+/* 流程卡 */
+.flow{display:flex;align-items:stretch;gap:0}
+.fs{flex:1;min-width:0;padding:22px 10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;text-align:center}
+.fs .k{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px;font-weight:700}
+.fs .t{font-size:20px;font-weight:700;color:var(--navy);line-height:1.3}
+.fs .d{font-size:15.5px;color:var(--ink2);line-height:1.5}
+.arrow{flex:0 0 20px;display:grid;place-items:center;color:#B8B8BE;font-size:22px}
+.fs.ai{box-shadow:var(--shadow),inset 0 4px 0 var(--ai)}
+.fs.hu{box-shadow:var(--shadow),inset 0 4px 0 var(--hu);background:#FFFBF6}
+
+/* 錯誤表 */
+.err{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;overflow:hidden}
+.err > div{padding:16px 24px;font-size:19px;line-height:1.45;border-bottom:1px solid #EFEFF3}
+.err > div:nth-last-child(-n+2){border-bottom:0}
+.err .h{font-size:15px;font-weight:700;color:var(--ink2);background:#FAFAFC;padding:12px 24px}
+.err .x{color:var(--ink)} .err .x b{color:var(--orange)}
+.err .f{color:var(--ink);background:#F7FAFD} .err .f b{color:var(--ai)}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;font-size:17px}
+.tbl th{font-size:14px;font-weight:700;color:var(--ink2);text-align:left;padding:11px 18px;background:#FAFAFC;border-bottom:1px solid #E5E5EA}
+.tbl td{padding:12px 18px;border-bottom:1px solid #EFEFF3;line-height:1.35;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-weight:700;color:var(--navy);white-space:nowrap}
+.tbl td.no{color:var(--ink3)}
+
+/* 觸發說法 */
+.say{display:flex;flex-direction:column;gap:10px}
+.say span{display:block;padding:12px 16px;border-radius:12px;background:var(--tint-blue);color:var(--ai);font-size:18px;font-weight:700}
+.dec{display:flex;flex-direction:column;gap:12px}
+.dec .card{padding:16px 20px;display:flex;flex-direction:column;gap:4px}
+.dec b{font-size:19px} .dec span{font-size:16px;color:var(--ink2)}
+.dec i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px;margin-right:8px;vertical-align:1px}
+
+/* HUD */
+.hud{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;
+  padding:6px;border-radius:999px;z-index:5;background:rgba(250,250,252,.6);border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 8px 30px rgba(0,0,0,.18);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);transition:opacity 300ms ease}
+.hud button{all:unset;cursor:pointer;min-width:34px;height:34px;border-radius:999px;display:grid;place-items:center;color:var(--ink);font-size:13px;font-weight:700}
+.hud button.txt{padding:0 12px}
+.hud button:active{transform:scale(.9);background:rgba(0,0,0,.06)}
+.dots{display:flex;gap:6px;padding:0 6px}
+.dots i{width:7px;height:7px;border-radius:4px;background:rgba(0,0,0,.22);transition:width 260ms cubic-bezier(.2,.8,.2,1),background 200ms}
+.dots i.on{width:22px;background:var(--ink)}
+.count{font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink2);min-width:44px;text-align:center}
+.hint{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;font-size:13px;color:#fff;
+  padding:8px 16px;border-radius:999px;background:rgba(20,20,24,.5);transition:opacity 600ms ease;white-space:nowrap}
+.idle .hud{opacity:0}
+
+/* 捲動閱讀模式 */
+html.scroll{overflow-y:auto;overflow-x:hidden;height:auto}
+body.scroll{height:auto;overflow:visible;touch-action:auto;user-select:text;-webkit-user-select:text}
+body.scroll #viewport{position:static;display:block}
+body.scroll #wrap{margin:0 auto;position:relative}
+body.scroll #stage{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:0;background:#0B1426}
+body.scroll #track{position:relative;flex-direction:column;transform:none!important;gap:0}
+body.scroll .slide{flex:0 0 720px;height:720px;border-bottom:6px solid #0B1426}
+body.scroll .dots,body.scroll #prev,body.scroll #next{display:none}
+body.scroll .idle .hud{opacity:1}
+/* 版面填滿 */
+[data-title="解決的痛點"] .err > div{font-size:22px;padding:26px 28px}
+[data-title="解決的痛點"] .err .h{font-size:16px;padding:14px 28px}
+[data-title="解決的痛點"] .hero{padding:26px 28px;gap:10px}
+[data-title="解決的痛點"] .hero .n{font-size:46px;white-space:nowrap}
+[data-title="解決的痛點"] .hero .l{font-size:17px}
+[data-title="怎麼開始"] .body{top:140px}
+[data-title="怎麼開始"] .tbl{font-size:19px}
+[data-title="怎麼開始"] .tbl td{padding:18px 20px}
+[data-title="怎麼開始"] .tbl th{padding:13px 20px;font-size:15px}
+[data-title="怎麼開始"] .say{gap:16px}
+[data-title="怎麼開始"] .say span{padding:20px 18px;font-size:19px}
+[data-title="怎麼開始"] .dec{gap:16px}
+[data-title="怎麼開始"] .dec .card{padding:24px 22px;gap:8px}
+[data-title="怎麼開始"] .dec b{font-size:21px} [data-title="怎麼開始"] .dec span{font-size:17px}
+[data-title="怎麼開始"] .ctitle{font-size:17px}
+[data-title="使用方式"] .fs{justify-content:center;gap:16px}
+[data-title="使用方式"] .fs .t{font-size:22px}
+[data-title="使用方式"] .fs .d{font-size:17px}
+[data-title="使用方式"] .flow{height:330px!important}
+[data-title="常見誤區"] .err > div{font-size:21px;padding:22px 28px}
+[data-title="常見誤區"] .err .h{font-size:16px;padding:14px 28px}
+@media (prefers-reduced-motion: reduce){.st{transform:none;transition:opacity 200ms ease}}
+@media (prefers-contrast: more){.card{box-shadow:none;border:1.5px solid #6E6E73}:root{--ink2:#3A3A3C;--ink3:#48484A}}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="wrap"><div id="stage"><div id="track">
+
+<!-- 1 封面 -->
+<section class="slide cover" data-title="封面">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="ct">
+    <h1 class="st">用說的操作 NotebookLM</h1>
+    <p class="st">Claude Code skill：notebooklm（轉載 teng-lin/notebooklm-py，MIT，未修改）</p>
+    <div class="rule st"></div>
+    <div class="kpis st">
+      <div class="kpi"><b>9 種</b><span>產出：Podcast、影片、簡報、測驗…</span></div>
+      <div class="kpi"><b>80+ 種</b><span>產出語言可選</span></div>
+      <div class="kpi"><b>.pptx / .csv</b><span>網頁版拿不到的格式也能下載</span></div>
+    </div>
+  </div>
+  <div class="meta st"><span class="glass-chip">skill 說明　｜　← → 翻頁　S 切換捲動閱讀</span></div>
+</section>
+
+<!-- 2 簡介 -->
+<section class="slide" data-title="這是什麼">
+  <div class="head"><div class="eyebrow st">簡介</div><div class="title st">讓 AI 替你在 NotebookLM 下指令</div>
+    <div class="sub st">建筆記本、加來源、問答、產出、下載，一句話交代</div></div>
+  <div class="body" style="justify-content:space-evenly">
+    <div class="row st" style="height:370px">
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--ai)">
+        <span class="tag ai" style="align-self:flex-start">產出</span><h3>它做什麼</h3>
+        <div class="w">建筆記本、加來源<br>對來源問答<br>產 Podcast、簡報、測驗</div>
+        <div class="to" style="background:var(--tint-blue);color:var(--ai)">產出可下載成檔</div></div>
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--sa)">
+        <span class="tag sa" style="align-self:flex-start">適合</span><h3>適合誰</h3>
+        <div class="w">常用 NotebookLM 整理資料<br>來源很多要批次匯入<br>產出要帶走再加工</div>
+        <div class="to" style="background:var(--tint-green);color:var(--sa)">有自己的 Google 帳號</div></div>
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--hu)">
+        <span class="tag hu" style="align-self:flex-start">先知道</span><h3>先知道</h3>
+        <div class="w">轉載上游、未修改<br>Google 改版可能要更新套件<br>部分產出會被限流</div>
+        <div class="to" style="background:var(--tint-orange);color:var(--orange)">失敗時網頁版當備援</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 痛點 -->
+<section class="slide" data-title="解決的痛點">
+  <div class="head"><div class="eyebrow st">痛點</div><div class="title st">網頁版做起來麻煩的五件事</div></div>
+  <div class="body" style="justify-content:center">
+    <div class="card err st">
+      <div class="h">只用網頁版</div><div class="h">透過這個 skill</div>
+      <div class="x">來源要<b>一個一個加</b></div><div class="f"><b>批次匯入</b>網址、檔案</div>
+      <div class="x">簡報只能下載 <b>PDF</b></div><div class="f">可下載 <b>.pptx</b> 再編輯</div>
+      <div class="x">測驗、單字卡<b>只能線上看</b></div><div class="f">匯出 <b>JSON、Markdown、HTML</b></div>
+      <div class="x">心智圖、資料表<b>帶不走</b></div><div class="f">匯出 <b>JSON、CSV</b></div>
+      <div class="x">產出要<b>一份一份下載</b></div><div class="f">同類型<b>一次全部下載</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 用法 -->
+<section class="slide" data-title="怎麼開始">
+  <div class="head"><div class="eyebrow st">用法</div><div class="title st">裝好、登入，再開口</div></div>
+  <div class="body" style="flex-direction:row;gap:18px">
+    <div class="st" style="flex:0 0 250px;display:flex;flex-direction:column;gap:10px">
+      <div class="ctitle" style="margin:0">這樣說就會觸發</div>
+      <div class="say"><span>「/notebooklm」</span><span>「做一集 Podcast」</span><span>「把這些網址摘要」</span><span>「從資料出測驗題」</span></div>
+    </div>
+    <div class="st" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
+      <div class="ctitle" style="margin:0">第一次要做的</div>
+      <table class="tbl">
+        <tr><th>步驟</th><th>做法</th></tr>
+        <tr><td>安裝套件</td><td>pip install "notebooklm-py[browser]"</td></tr>
+        <tr><td>登入</td><td>notebooklm login，開瀏覽器登 Google</td></tr>
+        <tr><td>驗證</td><td>auth check --test --json<br>status ok＋token_fetch true</td></tr>
+        <tr><td class="no">準備來源</td><td>網址、YouTube、PDF、音訊…</td></tr>
+      </table>
+    </div>
+    <div class="st" style="flex:0 0 280px;display:flex;flex-direction:column;gap:10px">
+      <div class="ctitle" style="margin:0">登入憑證</div>
+      <div class="dec">
+        <div class="card"><b><i>1</i>存在本機</b><span>~/.notebooklm/</span></div>
+        <div class="card"><b><i>2</i>各自登入</b><span>用自己的 Google 帳號</span></div>
+        <div class="card"><b><i>3</i>不互相複製</b><span>每人登入自己的一份</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 使用方式 -->
+<section class="slide" data-title="使用方式">
+  <div class="head"><div class="eyebrow st">使用方式</div><div class="title st">六步走完，耗時的會先問你</div>
+    <div class="legend st" style="margin-top:10px"><span class="tag ai">AI 直接做</span><span class="tag hu">先問你</span></div></div>
+  <div class="body" style="top:170px;justify-content:space-evenly">
+    <div class="flow st" style="height:290px">
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">1</div><div class="t">驗證登入</div><div class="d">失敗就<br>重新 login</div></div>
+      <div class="arrow">›</div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">2</div><div class="t">建筆記本</div><div class="d">或選既有的</div></div>
+      <div class="arrow">›</div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">3</div><div class="t">加來源</div><div class="d">等處理完<br>才能用</div></div>
+      <div class="arrow">›</div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">4</div><div class="t">問答</div><div class="d">可指定來源<br>附引用</div></div>
+      <div class="arrow">›</div>
+      <div class="card fs hu"><div class="k" style="background:var(--hu)">5</div><div class="t">產出</div><div class="d">耗時、可能失敗<br>先確認</div></div>
+      <div class="arrow">›</div>
+      <div class="card fs hu"><div class="k" style="background:var(--hu)">6</div><div class="t">下載</div><div class="d">會寫入檔案<br>先確認</div></div>
+    </div>
+    <div class="tip st">產出要 5～45 分鐘：AI 啟動後先回任務編號，不在對話裡乾等；刪除類動作一律先問</div>
+  </div>
+</section>
+
+<!-- 6 誤區 -->
+<section class="slide" data-title="常見誤區">
+  <div class="head"><div class="eyebrow st">要注意</div><div class="title st">五個常見誤區</div></div>
+  <div class="body" style="justify-content:center">
+    <div class="card err st">
+      <div class="h">錯的做法</div><div class="h">正確做法</div>
+      <div class="x">auth check 只看 <b>status ok</b></div><div class="f">加 <b>--test</b>，token_fetch 也要 true</div>
+      <div class="x">從 GitHub <b>main 分支</b>安裝</div><div class="f">用 <b>PyPI</b> 或指定 release 版本</div>
+      <div class="x">來源<b>剛加完</b>就問答、產出</div><div class="f">先<b>等來源處理完成</b></div>
+      <div class="x">產出失敗，以為<b>壞掉</b></div><div class="f">多半是<b>限流</b>，等 5～10 分鐘重試</div>
+      <div class="x">多個 AI 同時用 <b>use 切筆記本</b></div><div class="f">每個指令<b>明確帶筆記本 ID</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 結束 -->
+<section class="slide cover" data-title="結束">
+  <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+  <div class="ct">
+    <h1 class="st">開始用</h1>
+    <p class="st">把 <code>notebooklm</code> 資料夾放進 <code>.claude/skills/</code></p>
+    <p class="st" style="margin-top:12px">裝套件、用自己的 Google 帳號 <code>notebooklm login</code>，再跟 AI 說要做什麼</p>
+    <div class="rule st"></div>
+  </div>
+  <div class="meta st"><span class="glass-chip">轉載 teng-lin/notebooklm-py v0.7.3（MIT）原檔，未修改；細節見 SKILL.md</span></div>
+</section>
+
+</div></div></div></div>
+
+<div class="hint" id="hint">← → 或拖曳換頁　·　S 捲動閱讀　·　F 全螢幕</div>
+<div class="hud" id="hud">
+  <button id="prev" aria-label="上一頁"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count"></span>
+  <button id="next" aria-label="下一頁"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button id="mode" class="txt" aria-label="切換捲動閱讀">捲動閱讀</button>
+</div>
+<script>
+let zoomOpen = false; function closeZoom(){}
+// ---------- 版面縮放 ----------
+const W = 1280, H = 720;
+const stage = document.getElementById('stage'), track = document.getElementById('track');
+const slides = [...track.children];
+let scale = 1;
+const wrap = document.getElementById('wrap');
+let scrollMode = false;
+function fit(){
+  if (scrollMode){
+    const cw = document.documentElement.clientWidth;
+    scale = Math.min(cw / W, innerHeight / H);
+    stage.style.height = (H * slides.length) + 'px';
+    stage.style.transform = `scale(${scale})`;
+    wrap.style.width = (W * scale) + 'px'; wrap.style.height = (H * slides.length * scale) + 'px';
+    return;
+  }
+  stage.style.height = ''; wrap.style.width = ''; wrap.style.height = '';
+  scale = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `scale(${scale})`;
+}
+addEventListener('resize', fit); fit();
+
+// 每頁的 .st 元素依序延遲
+slides.forEach(s => s.querySelectorAll('.st').forEach((e, i) => {
+  if (!e.style.transitionDelay) e.style.transitionDelay = (i * 45) + 'ms';
+}));
+
+// ---------- 彈簧（阻尼比 + response，可中斷、承接速度） ----------
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const spring = {x:0, v:0, target:0, damping:1, response:0.4, running:false};
+function render(){ track.style.transform = `translate3d(${spring.x}px,0,0)`; }
+function animateTo(target, {velocity = spring.v, damping = 1, response = 0.42} = {}){
+  spring.target = target; spring.v = velocity; spring.damping = damping; spring.response = response;
+  if (reduced.matches){ // 減少動態：直接切換＋淡入
+    spring.x = target; spring.v = 0; render();
+    track.animate([{opacity:.3},{opacity:1}], {duration:200, easing:'ease-out'});
+    return;
+  }
+  if (!spring.running){ spring.running = true; last = performance.now(); requestAnimationFrame(step); }
+}
+let last = 0;
+function step(now){
+  if (dragging){ spring.running = false; return; }
+  let dt = Math.min((now - last) / 1000, 1/30); last = now;
+  const k = Math.pow(2 * Math.PI / spring.response, 2);
+  const c = 4 * Math.PI * spring.damping / spring.response;
+  const n = 4; dt /= n;
+  for (let i = 0; i < n; i++){
+    const a = -k * (spring.x - spring.target) - c * spring.v;
+    spring.v += a * dt; spring.x += spring.v * dt;
+  }
+  if (Math.abs(spring.v) < 2 && Math.abs(spring.x - spring.target) < 0.3){
+    spring.x = spring.target; spring.v = 0; spring.running = false; render(); return;
+  }
+  render(); requestAnimationFrame(step);
+}
+
+// ---------- 換頁 ----------
+let index = 0;
+const dots = document.getElementById('dots'), count = document.getElementById('count');
+slides.forEach(() => dots.appendChild(document.createElement('i')));
+function runCount(s){
+  s.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, delay = +(el.dataset.delay || 0), d = 1300;
+    if (reduced.matches){ el.textContent = to; return; }
+    el.textContent = 0; const t0 = performance.now();
+    const step = now => { const p = Math.min(1, Math.max(0, (now - t0 - delay) / d));
+      el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+// ---------- 逐段出現（方向鍵一次一段） ----------
+const stepMax = s => s._max;
+slides.forEach(s => {
+  const g = {}; s.querySelectorAll('[data-step]').forEach(e => (g[e.dataset.step] = g[e.dataset.step] || []).push(e));
+  // 每段總長固定：每個元素動 3 秒，同段多個元素平均分散在 0.9 秒內 → 每按一下約 3～3.9 秒，各頁一致
+  Object.values(g).forEach(list => { const n = list.length; list.forEach((e, i) => e.style.transitionDelay = (n > 1 ? Math.round(i * 900 / (n - 1)) : 0) + 'ms'); });
+  s._max = Math.max(0, ...Object.keys(g).map(Number)); s._step = 0;
+});
+function countTo(el, to){
+  const from = +el.textContent || 0; if (reduced.matches || from === to){ el.textContent = to; return; }
+  const t0 = performance.now(), d = 3000;
+  const f = now => { const p = Math.min(1, (now - t0) / d); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
+function setStep(s, n){
+  s._step = n;
+  s.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('shown', +e.dataset.step <= n));
+  s.querySelectorAll('[data-countsteps]').forEach(el => { const v = el.dataset.countsteps.split(',').map(Number); countTo(el, n ? v[Math.min(n, v.length) - 1] : 0); });
+  if (s === slides[index]) showCount();
+}
+function showCount(){
+  const s = slides[index], left = s._max - s._step;
+  count.innerHTML = `${index + 1} / ${slides.length}` + (left > 0 ? `<span class="more">▸${left}</span>` : '');
+}
+function next(){ const s = slides[index]; if (s._step < s._max) setStep(s, s._step + 1); else go(index + 1); }
+function prev(){ const s = slides[index]; if (s._step > 0) setStep(s, s._step - 1); else go(index - 1); }
+let lastIdx = 0;
+function markIn(){
+  const back = index < lastIdx;
+  slides.forEach((s, i) => {
+    if (i === index && !s.classList.contains('in')){ s.classList.add('in'); setStep(s, back ? s._max : 0); runCount(s); }
+    else if (Math.abs(i - index) > 1) s.classList.remove('in'); // 離開後重置，再回來會重播
+  });
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', i === index));
+  lastIdx = index; showCount();
+  document.title = slides[index].dataset.title + '｜NotebookLM 操作 skill';
+}
+function go(i, opts){
+  index = Math.max(0, Math.min(slides.length - 1, i));
+  animateTo(-index * W, opts); markIn(); dismissHint();
+}
+document.getElementById('prev').onclick = () => prev();
+document.getElementById('next').onclick = () => next();
+addEventListener('keydown', e => {
+  if (scrollMode && e.key.toLowerCase() !== 's' && e.key.toLowerCase() !== 'f') return;
+  if (zoomOpen){ closeZoom(); if (e.key === 'Escape' || e.key.toLowerCase() === 'f') return; }
+  if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); next(); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 's'){ toggleMode(); }
+  else if (e.key.toLowerCase() === 'f'){
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+});
+// ---------- 拖曳：1:1 跟手、橡皮筋邊界、動量投射 ----------
+let dragging = false, moved = false, startX = 0, startPos = 0, hist = [];
+const rubber = (o, d, c = 0.55) => (o * d * c) / (d + c * Math.abs(o));
+function clampRubber(x){
+  const min = -(slides.length - 1) * W, max = 0;
+  if (x > max) return max + rubber(x - max, W);
+  if (x < min) return min + rubber(x - min, W);
+  return x;
+}
+stage.addEventListener('pointerdown', e => {
+  if (zoomOpen || scrollMode || e.target.closest('button')) return;
+  dragging = true; moved = false; startX = e.clientX; startPos = spring.x; // 從目前畫面位置接手（可中斷）
+  hist = [{x:e.clientX, t:performance.now()}];
+});
+stage.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const dx = (e.clientX - startX) / scale;
+  if (!moved && Math.abs(dx) < 10) return; // 10px 門檻避免誤觸
+  if (!moved) { try { stage.setPointerCapture(e.pointerId); } catch {} } // 真的拖曳才擷取，單點仍送到圖片/指令
+  moved = true;
+  spring.x = clampRubber(startPos + dx); render();
+  hist.push({x:e.clientX, t:performance.now()}); if (hist.length > 6) hist.shift();
+});
+function release(){
+  if (!dragging) return; dragging = false;
+  if (!moved){ animateTo(-index * W); return; } // 只是點一下：若剛好打斷了換頁，接續完成
+  const a = hist[0], b = hist[hist.length - 1];
+  const v = b.t > a.t ? ((b.x - a.x) / scale) / ((b.t - a.t) / 1000) : 0; // px/s
+  const projected = spring.x + (v / 1000) * 0.99 / (1 - 0.99);
+  let target = Math.round(-projected / W);
+  target = Math.max(index - 1, Math.min(index + 1, target));
+  index = Math.max(0, Math.min(slides.length - 1, target));
+  animateTo(-index * W, {velocity: v, damping: Math.abs(v) > 400 ? 0.85 : 1, response: 0.4});
+  markIn(); dismissHint();
+  setTimeout(() => moved = false, 0);
+}
+stage.addEventListener('pointerup', release);
+stage.addEventListener('pointercancel', release);
+// 觸控板橫向滑動
+let wheelLock = 0;
+stage.addEventListener('wheel', e => {
+  if (zoomOpen || scrollMode) return;
+  if (Math.abs(e.deltaX) < Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return;
+  e.preventDefault();
+  const now = performance.now(); if (now < wheelLock) return;
+  wheelLock = now + 450; e.deltaX > 0 ? next() : prev();
+}, {passive:false});
+
+
+// ---------- 提示與閒置隱藏 ----------
+const hint = document.getElementById('hint');
+function dismissHint(){ hint.style.opacity = 0; }
+setTimeout(dismissHint, 5000);
+let idleT;
+function wake(){ document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); }
+addEventListener('pointermove', wake); addEventListener('keydown', wake); wake();
+
+// 網址 #頁碼 直接開到該頁
+const start = parseInt(location.hash.slice(1), 10);
+if (start >= 1 && start <= slides.length){ index = start - 1; spring.x = spring.target = -index * W; }
+addEventListener('hashchange', () => { const p = parseInt(location.hash.slice(1), 10); if (p) go(p - 1); });
+render(); requestAnimationFrame(() => markIn());
+
+// ---------- 捲動閱讀模式 ----------
+const modeBtn = document.getElementById('mode');
+function toggleMode(){
+  const cur = index;
+  scrollMode = !scrollMode; dismissHint();
+  document.body.classList.toggle('scroll', scrollMode); document.documentElement.classList.toggle('scroll', scrollMode);
+  modeBtn.textContent = scrollMode ? '投影翻頁' : '捲動閱讀';
+  if (scrollMode){
+    slides.forEach(s => s.classList.add('in'));
+    fit(); scrollTo(0, cur * H * scale);
+  } else {
+    fit(); slides.forEach(s => s.classList.remove('in'));
+    const y = Math.round(scrollY / (H * scale)); scrollTo(0,0);
+    index = Math.max(0, Math.min(slides.length - 1, y)); spring.x = spring.target = -index * W; render(); lastIdx = index; markIn();
+  }
+}
+modeBtn.onclick = toggleMode;
+addEventListener('scroll', () => { if (scrollMode){ const p = Math.min(slides.length, Math.floor((scrollY + innerHeight / 2) / (H * scale)) + 1); count.textContent = p + ' / ' + slides.length; } });
+
+
+</script>
+</body>
+</html>
