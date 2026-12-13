@@ -54,6 +54,25 @@
   </tbody>
 </table>
 
+## Mods（介面小玩意）
+
+<table>
+  <thead>
+    <tr>
+      <th align="left" width="190">Mod</th>
+      <th align="left">重點功能</th>
+      <th align="center" width="150">看說明／下載</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td valign="top"><a href="./clawd-pet"><strong>Clawd 像素寵物（紓壓用）</strong></a><br><code>clawd-pet</code><br>📖 有說明簡報</td>
+      <td valign="top"><ul><li><strong>看一眼就知道 AI 在幹嘛</strong>｜讀檔、寫檔、跑終端、上網、派分身、出錯、完成各有動作</li><li><strong>等你時陪你</strong>｜講職場梗台詞、抓蝴蝶、伸懶腰、遛狗，5 分鐘沒動靜就睡著</li><li><strong>不打擾工作</strong>｜畫在右側欄，出錯一律略過不卡 Claude；動畫圖來自 Pixel Buddy（MIT）</li></ul></td>
+      <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/clawd-pet/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/clawd-pet.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Mod ZIP 下載"></a><br><a href="./clawd-pet/README.md">README 安裝說明</a></td>
+    </tr>
+  </tbody>
+</table>
+
 > 📖 **說明簡報**：每個資料夾裡的 `intro.html` 就是說明簡報（給人看的）；`SKILL.md` 是給 AI 讀的操作規則。<br>
 > 線上看是透過 htmlpreview 轉成網頁；打不開時，下載 ZIP 解開後用瀏覽器開 `intro.html` 也一樣（← → 翻頁）。
 
@@ -71,12 +90,17 @@
 - **pm-weekly-agenda**：第一次使用時 AI 會跟你要四項固定設定（兩份 Google Sheets 連結、簡報共用資料夾、Google OAuth 憑證路徑）；產檔需 openpyxl，寫回試算表需 gspread、google-auth。
 - **system-test-screenshot**：第一次使用請依 `roles.py` 開頭說明建立 `.env`（登入網址、欄位 selector、各角色帳密；勿進 git）；需 `pip install playwright pillow python-docx` 與 `playwright install chromium`，Excel 截圖限 macOS。
 - **project-file-index**：只需 Python 3（Windows 安裝時勾選 Add to PATH），PDF 內容讀取可選裝 `pypdf`。
+- **clawd-pet**（mod，不是 skill）：不放進 `.claude/skills/`；解開後用 `claude --plugin-dir <資料夾>` 試用，長期用把路徑加進環境變數 `CLAUDE_CODE_PLUGIN_DIRS`。終端機要能顯示圖片（Ghostty、kitty、cmux 等），細節見資料夾內 README。
 
 ## 維護說明
 
-更新任何 skill 後，執行 `python3 tools/build_zips.py` 重產 `downloads/` 的 ZIP 再推送。
+更新任何 skill／mod 後，執行 `python3 tools/build_zips.py` 重產 `downloads/` 的 ZIP 再推送。
 
 ## 更新紀錄
+
+### clawd-pet
+
+- **2026-12-13**：收錄 0.4.9（mod）：Pixel Buddy 動畫圖、65 句繁體台詞、等待時抓蝴蝶／伸懶腰／遛狗、沒有 pm-dash 時自動開自己的側欄、說明簡報 `intro.html`（9 頁）。
 
 ### issue-triage
 
