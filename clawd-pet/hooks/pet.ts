@@ -2,9 +2,10 @@
 
 /**
  * 12 種動作：idle 待命、think 思考、read 翻代碼、write 寫代碼、term 敲終端、web 上網、agent 召喚分身、tool 用工具、bug 抓蟲子、done 搞定、sleep 睡著了、walk 遛狗；
- * 加上待命時偶爾播的 2 段小動畫（0.4.2）：catch 跳起來抓蝴蝶、stretch 伸懶腰打哈欠。
+ * 加上待命時偶爾播的 2 段小動畫（0.4.2）：catch 跳起來抓蝴蝶、stretch 伸懶腰打哈欠；
+ * 0.5.0：onsen 等太久（閒置 2～5 分鐘）去跟水豚泡溫泉。
  */
-export type Mode = 'idle' | 'think' | 'read' | 'write' | 'term' | 'web' | 'agent' | 'tool' | 'bug' | 'done' | 'sleep' | 'walk' | 'catch' | 'stretch'
+export type Mode = 'idle' | 'think' | 'read' | 'write' | 'term' | 'web' | 'agent' | 'tool' | 'bug' | 'done' | 'sleep' | 'walk' | 'catch' | 'stretch' | 'onsen'
 
 export type Pet = {
   /** 目前的動作（存下來的只有 idle 與工作類動作；睡著／遛狗由 view() 依閒置時間推出來） */
@@ -31,6 +32,8 @@ export const SLEEP_MS = 5 * 60_000
 /** 閒置（未睡著）時每 60 秒裡的最後 20 秒牽小狗從左走到右，其他時間待命 */
 export const WALK_EVERY_MS = 60_000
 export const WALK_MS = 20_000
+/** 0.5.0：閒置滿 2 分鐘（到 5 分鐘睡著前），原本站著打台詞的時段改成跟水豚泡溫泉；遛狗照舊、抓蝴蝶／伸懶腰不再播 */
+export const ONSEN_FROM_MS = 2 * 60_000
 
 export const startPet = (now = 0): Pet => ({ mode: 'idle', since: now, queue: [], now })
 /** 剛載入、還不知道現在幾點時的初始值（since 負數）：第一次 settle 時從當下起算 */
@@ -145,7 +148,7 @@ export function thinkExtraAt(since: number, t: number): { mode: 'catch' | 'stret
 export const DEMO: readonly [Mode, number][] = [
   ['idle', 4000], ['think', 4000], ['read', 4000], ['write', 4000], ['term', 4000], ['web', 4000],
   ['agent', 4000], ['tool', 4000], ['bug', 4000], ['done', 4000], ['catch', EXTRA_MS.catch], ['stretch', EXTRA_MS.stretch],
-  ['sleep', 5000], ['walk', 10000],
+  ['onsen', 6000], ['sleep', 5000], ['walk', 10000],
 ]
 export const DEMO_MS = DEMO.reduce((a, [, ms]) => a + ms, 0)
 export const startDemo = (now: number): Pet => ({ mode: 'idle', since: now + DEMO_MS, queue: [], now, demo: now })
@@ -178,14 +181,16 @@ export function view(p0: Pet): { mode: Mode; frame: number; during?: 'think' } {
   const phase = t % WALK_EVERY_MS
   const walkFrom = WALK_EVERY_MS - WALK_MS
   if (phase >= walkFrom) return { mode: 'walk', frame: Math.floor((phase - walkFrom) / FRAME_MS) }
+  // 等太久（2 分鐘起）：去泡溫泉，每分鐘遛完狗回來接著泡（格數照閒置時間算，動畫連續）
+  if (t >= ONSEN_FROM_MS) return { mode: 'onsen', frame: Math.floor((t - ONSEN_FROM_MS) / FRAME_MS) }
   // 待命中每分鐘播一段小動畫，播完回待命
   const ex = extraFor(p.since, Math.floor(t / WALK_EVERY_MS))
   if (phase >= ex.at && phase < ex.at + EXTRA_MS[ex.mode]) return { mode: ex.mode, frame: Math.floor((phase - ex.at) / FRAME_MS) }
   return { mode: 'idle', frame: Math.floor(t / FRAME_MS) }
 }
 
-/** 待命類（會講台詞）：待命本身與待命小動畫 */
-export const isIdleLike = (m: Mode) => m === 'idle' || m === 'catch' || m === 'stretch'
+/** 待命類（會講台詞）：待命本身、待命小動畫、泡溫泉 */
+export const isIdleLike = (m: Mode) => m === 'idle' || m === 'catch' || m === 'stretch' || m === 'onsen'
 /** 這一刻是不是在講台詞：待命類，而且不是「思考中」播的小動畫（那時字幕是「▲ 思考中（抓蝴蝶）」） */
 export const talking = (p: Pet) => {
   const v = view(p)
@@ -210,6 +215,24 @@ export const LABEL: Record<Mode, string> = {
   walk: '遛狗中',
   catch: '抓蝴蝶',
   stretch: '伸懶腰',
+  onsen: '泡溫泉中…',
+}
+
+/**
+ * 這一刻輪播哪組台詞：泡溫泉時一般台詞與溫泉台詞交錯（約一半是溫泉句），其他時候只用一般台詞。
+ * 交錯表：一般第 i 句後面接溫泉第 (i % 溫泉句數) 句，長度＝一般句數×2。
+ */
+export function linesFor(p: Pet, lines: readonly string[], onsenLines: readonly string[]): readonly string[] {
+  if (onsenLines.length === 0 || view(p).mode !== 'onsen') return lines
+  return mixLines(lines, onsenLines)
+}
+const mixed = new WeakMap<readonly string[], readonly string[]>()
+export function mixLines(lines: readonly string[], onsenLines: readonly string[]): readonly string[] {
+  const hit = mixed.get(lines)
+  if (hit && hit.length === lines.length * 2 && hit[1] === onsenLines[0]) return hit
+  const out = lines.flatMap((l, i) => [l, onsenLines[i % onsenLines.length] as string])
+  mixed.set(lines, out)
+  return out
 }
 
 /** 閒置台詞：現在是哪一句（整句）、打到第幾個字、下一句是哪句（先畫好用） */

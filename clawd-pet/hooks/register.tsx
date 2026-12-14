@@ -2,8 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { EngineInterface, MatchedHook, Register } from 'claude-code'
 
 import type { Pet } from '../types'
-import { LINES } from './lines'
-import { DEMO_MS, FRAME_MS, LABEL, startDemo, UNSTARTED, talking, lineAt, modeForTool, request, settle, typedLine, view } from './pet'
+import { LINES, ONSEN_LINES } from './lines'
+import { DEMO_MS, FRAME_MS, LABEL, linesFor, startDemo, UNSTARTED, talking, lineAt, modeForTool, request, settle, typedLine, view } from './pet'
 import type { Mode } from './pet'
 
 // Clawd 像素寵物：跟著 Claude 的狀態換動作。
@@ -12,6 +12,7 @@ import type { Mode } from './pet'
 // 遛狗（0.4.3）：從左緣外走到右緣外、轉身從右緣外走回左緣外，循環；進出邊緣時部分在畫面內、逐步被切掉／露出。
 //   逐張 PNG 由 tools/build_walk_frames.py 依側欄大小產生並快取，執行時只 blit 檔案路徑（見「遛狗」一節）。
 //   往左是 tools/flip_walk.py 預先翻轉的圖，不在執行時翻轉。
+// 泡溫泉（0.5.0）：assets/onsen 由 tools/build_onsen.py 產生（水豚平滑插畫＋像素 Clawd）；閒置 2～5 分鐘時取代站著待命。
 // 待命小動畫（0.4.2）：assets/butterfly、assets/stretch 由 tools/build_idle_extras.py 用 idle/000.png 的角色像素產生。
 // 畫在哪裡（seat）：
 //   dash＝pm-dash 側邊欄底部（中間一條分隔線，跟儀表板分開）
@@ -52,6 +53,7 @@ export const SCENE: Record<Mode, string> = {
   walk: 'walk',
   catch: 'butterfly',
   stretch: 'stretch',
+  onsen: 'onsen',
 }
 
 /** 往左走的遛狗圖資料夾（張數、子步同 walk） */
@@ -75,6 +77,7 @@ export const DEFAULT_META: Meta = {
   walk: { frames: 16, ms: 33, columns: 14, subSteps: 4 },
   butterfly: { frames: 90, ms: 33, columns: 12 },
   stretch: { frames: 75, ms: 33, columns: 8 },
+  onsen: { frames: 150, ms: 33, columns: 12 },
 }
 
 const pet = atom({ plugin: 'clawd-pet', key: 'pet' } as const, UNSTARTED as Pet)
@@ -169,8 +172,13 @@ export function frameAt(mode: Mode, frame: number, width: number, m: Meta = meta
   return { scene, index, columns: sm.columns, left: 0, file: `${scene}/${String(index).padStart(3, '0')}.png` }
 }
 
+/** 這一刻輪播的台詞：泡溫泉時一般句與溫泉句交錯 */
+export const linesNow = (p: Pet) => linesFor(p, LINES, ONSEN_LINES)
+/** 台詞前面的小圖示：泡溫泉用 ♨，其他 💬 */
+const talkMark = (p: Pet) => (view(p).mode === 'onsen' ? '♨' : '💬')
+
 /** 只畫文字時的那一行：待命講台詞，其他「Clawd：動作名」 */
-export const textLine = (p: Pet) => (talking(p) ? `💬 ${typedLine(LINES, p)}` : `Clawd：${thinkLabel(p)}`)
+export const textLine = (p: Pet) => (talking(p) ? `${talkMark(p)} ${typedLine(linesNow(p), p)}` : `Clawd：${thinkLabel(p)}`)
 
 /** 思考中播小動畫時字幕寫「思考中（抓蝴蝶）」，其他照動作名 */
 const thinkLabel = (p: Pet) => {
@@ -181,10 +189,11 @@ export const altText = (p: Pet) => `Clawd：${thinkLabel(p)}`
 
 export const caption = (p: Pet) => {
   const v = view(p).mode
-  if (talking(p)) return `💬 ${typedLine(LINES, p)}`
+  if (talking(p)) return `${talkMark(p)} ${typedLine(linesNow(p), p)}`
   if (view(p).during === 'think') return `▲ ${thinkLabel(p)}`
   if (v === 'sleep') return `💤 ${LABEL.sleep}`
   if (v === 'walk') return `🐕 ${LABEL.walk}…`
+  if (v === 'onsen') return `♨ ${LABEL.onsen}`
   return `▲ ${LABEL[v]}`
 }
 const lineFor = (p: Pet) => (imageShown ? caption(p) : textLine(p))
@@ -307,7 +316,7 @@ async function prepareSay($: EngineInterface, text: string, width: number) {
 /** 現在這句能不能用畫好的台詞圖：待命、畫得出圖、而且已經畫好 */
 const sayFor = (p: Pet): { drawn: Drawn; shown: number; line: string } | undefined => {
   if (!imageShown || !talking(p)) return undefined
-  const { line, shown } = lineAt(LINES, p)
+  const { line, shown } = lineAt(linesNow(p), p)
   const drawn = say.done.get(line)
   return drawn ? { drawn, shown: Math.min(shown, drawn.count), line } : undefined
 }
@@ -366,7 +375,7 @@ async function tick($: EngineInterface) {
   }
   // 待命時先在背景把這句和下一句畫成圖（不等它）
   if (talking(s) && say.canDraw) {
-    const { line, next } = lineAt(LINES, s)
+    const { line, next } = lineAt(linesNow(s), s)
     void prepareSay($, line, bodyColumns)
     void prepareSay($, next, bodyColumns)
   }
@@ -477,7 +486,7 @@ export const register: Register = on => {
     lastWriteAt = now
     await update($, pet, () => startDemo(now))
     ensureTimer($)
-    return { text: `Clawd 示範開始：12 種動作＋2 段待命小動畫依序演一次，約 ${Math.round(DEMO_MS / 1000)} 秒（側欄要開著；中途叫 Claude 做事會中斷示範）。` }
+    return { text: `Clawd 示範開始：12 種動作＋2 段待命小動畫＋泡溫泉依序演一次，約 ${Math.round(DEMO_MS / 1000)} 秒（側欄要開著；中途叫 Claude 做事會中斷示範）。` }
   })
 
   // 使用者手動關掉 Clawd 分頁：放回儀表板下方，免得哪裡都看不到

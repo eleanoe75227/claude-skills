@@ -2,10 +2,10 @@ import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
-import { LINES } from './lines'
-import { DEMO, DEMO_MS, EXTRA_MS, THINK_EXTRA_FIRST_MS, THINK_EXTRA_GAP_MS, THINK_EXTRA_GAP_SPREAD_MS, talking, FRAME_MS, TYPE_MS, extraFor, isIdleLike, lineAt, startDemo, MIN_MS, SLEEP_MS, UNSTARTED, WALK_EVERY_MS, WALK_MS, frameOf, modeForTool, normalize, request, settle, startPet, typedLine, view } from './pet'
+import { LINES, ONSEN_LINES } from './lines'
+import { DEMO, DEMO_MS, ONSEN_FROM_MS, linesFor, EXTRA_MS, THINK_EXTRA_FIRST_MS, THINK_EXTRA_GAP_MS, THINK_EXTRA_GAP_SPREAD_MS, talking, FRAME_MS, TYPE_MS, extraFor, isIdleLike, lineAt, startDemo, MIN_MS, SLEEP_MS, UNSTARTED, WALK_EVERY_MS, WALK_MS, frameOf, modeForTool, normalize, request, settle, startPet, typedLine, view } from './pet'
 import type { Mode } from './pet'
-import { DEFAULT_META, SCENE, fallbackToTab, caption, textLine, WALK_PAUSE_FRAMES, WALK_STRIDE, walkFrame, walkGeom, walkLegs, fitSaySize, sayHash, availRows, canDrawImage, frameAt } from './register'
+import { DEFAULT_META, SCENE, fallbackToTab, caption, linesNow, textLine, WALK_PAUSE_FRAMES, WALK_STRIDE, walkFrame, walkGeom, walkLegs, fitSaySize, sayHash, availRows, canDrawImage, frameAt } from './register'
 
 // clawd-pet 自己的 Pane（tab 模式；與 pm-dash 側邊欄底部是同一個繪製函式）
 const PANE = {
@@ -132,7 +132,7 @@ test('12 種動作＋2 段待命小動畫都對到場景，場景都在 frames.j
   const want: Record<Mode, string> = {
     idle: 'idle', think: 'thinking', read: 'search', write: 'coding', term: 'terminal', web: 'browse',
     agent: 'agents', tool: 'tools', bug: 'bug', done: 'success', sleep: 'sleep', walk: 'walk',
-    catch: 'butterfly', stretch: 'stretch',
+    catch: 'butterfly', stretch: 'stretch', onsen: 'onsen',
   }
   expect(SCENE).toEqual(want)
   for (const scene of Object.values(SCENE)) {
@@ -361,7 +361,8 @@ test('/clawd 示範：12 種動作＋2 段小動畫依序播，播完回待命�
     seen.push(m)
     at += ms
   }
-  expect(new Set(seen).size).toBe(14)
+  expect(new Set(seen).size).toBe(15)
+  expect(seen).toContain('onsen')
   expect(view({ ...d, now: 1000 + DEMO_MS + 10 }).mode).toBe('idle')
   const busy = request(settle(d, 2000), 'read', 2000)
   expect(view(busy).mode).toBe('read')
@@ -434,7 +435,11 @@ test('待命小動畫：每分鐘的待命時段 15～25 秒間播一段（抓�
       expect(ex.at + EXTRA_MS[ex.mode] < WALK_EVERY_MS - WALK_MS).toBe(true)
       seen.add(ex.mode)
       const at = (t: number) => view({ ...startPet(since), now: since + cycle * WALK_EVERY_MS + t })
-      if (cycle * WALK_EVERY_MS + ex.at + EXTRA_MS[ex.mode] < SLEEP_MS) {
+      if (cycle * WALK_EVERY_MS + ex.at >= ONSEN_FROM_MS && cycle * WALK_EVERY_MS < SLEEP_MS) {
+        // 2 分鐘後已經在泡溫泉，不再播
+        expect(at(ex.at).mode).toBe('onsen')
+        expect(at(ex.at + 100).mode).toBe('onsen')
+      } else if (cycle * WALK_EVERY_MS + ex.at + EXTRA_MS[ex.mode] < ONSEN_FROM_MS) {
         expect(at(ex.at - 1).mode).toBe('idle')
         expect(at(ex.at).mode).toBe(ex.mode)
         expect(at(ex.at).frame).toBe(0)
@@ -516,4 +521,65 @@ test('沒裝 pm-dash：開 session 4 秒內都沒被 pm-dash 側欄叫去畫，�
   mock.clock(on, { now: 5_000_000 })
   const r = await $.command.run({ command: 'clawd', args: '儀表板' } as never)
   expect(String(r.text)).toMatch(/沒裝 pm-dash/)
+})
+
+test('等太久去泡溫泉：2 分鐘前不泡、2～5 分鐘泡（每分鐘 40～60 秒照樣遛狗）、5 分鐘睡著', () => {
+  const at = (t: number) => view({ ...startPet(0), now: t })
+  for (let t = 0; t < ONSEN_FROM_MS; t += 500) expect(at(t).mode === 'onsen').toBe(false)
+  expect(at(ONSEN_FROM_MS - 1).mode).toBe('walk')
+  expect(at(ONSEN_FROM_MS).mode).toBe('onsen')
+  expect(at(ONSEN_FROM_MS).frame).toBe(0)
+  for (let t = ONSEN_FROM_MS; t < SLEEP_MS; t += 500) {
+    const phase = t % WALK_EVERY_MS
+    expect(at(t).mode).toBe(phase >= WALK_EVERY_MS - WALK_MS ? 'walk' : 'onsen')
+  }
+  expect(at(SLEEP_MS - 1).mode).toBe('walk')
+  expect(at(SLEEP_MS).mode).toBe('sleep')
+  // 遛完狗回來接著泡，動畫連續（格數照閒置時間算）
+  expect(at(3 * WALK_EVERY_MS).frame).toBe(Math.floor((3 * WALK_EVERY_MS - ONSEN_FROM_MS) / FRAME_MS))
+  // 泡溫泉會講台詞（字幕 ♨），有工具動作立刻中斷
+  const p = { ...startPet(0), now: ONSEN_FROM_MS + 5000 }
+  expect(talking(p)).toBe(true)
+  expect(caption(p).startsWith('♨ ')).toBe(true)
+  const busy = request(settle(p, p.now), 'term', p.now)
+  expect(view(busy).mode).toBe('term')
+  // 場景 12 欄、150 張，在 frames.json 裡
+  expect(frameAt('onsen', 151, 40, DEFAULT_META)).toEqual({ scene: 'onsen', index: 1, columns: 12, left: 0, file: 'onsen/001.png' })
+})
+
+test('溫泉台詞：泡溫泉時一般句與溫泉句交錯（約一半），一般待命不會出現溫泉句', () => {
+  const onsen = { ...startPet(0), now: ONSEN_FROM_MS + 1000 }
+  const idle = { ...startPet(0), now: 1000 }
+  expect(linesFor(idle, LINES, ONSEN_LINES)).toBe(LINES)
+  const mixed = linesFor(onsen, LINES, ONSEN_LINES)
+  expect(mixed.length).toBe(LINES.length * 2)
+  expect(mixed.filter(l => ONSEN_LINES.includes(l)).length).toBe(LINES.length)
+  expect(ONSEN_LINES).toContain('先泡一下，等你')
+  expect(ONSEN_LINES).toContain('水溫剛好')
+  // 實際輪播：泡溫泉 2 分鐘內（扣掉遛狗）會講到溫泉句；一般待命 2 分鐘內一句都沒有
+  const said = (from: number, to: number) => {
+    const out = new Set<string>()
+    for (let t = from; t < to; t += 1000) {
+      const p = { ...startPet(0), now: t }
+      if (talking(p)) out.add(lineAt(linesNow(p), p).line)
+    }
+    return [...out]
+  }
+  const inOnsen = said(ONSEN_FROM_MS, SLEEP_MS)
+  expect(inOnsen.some(l => ONSEN_LINES.includes(l))).toBe(true)
+  expect(inOnsen.some(l => LINES.includes(l))).toBe(true)
+  expect(said(0, ONSEN_FROM_MS).some(l => ONSEN_LINES.includes(l))).toBe(false)
+})
+
+test('/clawd 示範含泡溫泉一段（約 6 秒），示範時講溫泉句的輪播表', () => {
+  const seg = DEMO.find(([m]) => m === 'onsen')
+  expect(seg?.[1]).toBe(6000)
+  let at = 0
+  for (const [m, ms] of DEMO) {
+    if (m === 'onsen') break
+    at += ms
+  }
+  const p = { ...startDemo(0), now: at + 100 }
+  expect(view(p).mode).toBe('onsen')
+  expect(linesNow(p).length).toBe(LINES.length * 2)
 })

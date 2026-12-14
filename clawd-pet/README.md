@@ -1,6 +1,6 @@
 # clawd-pet：等 AI 做事時的紓壓小夥伴
 
-Claude Code 側欄裡的一隻像素小橘人：跟著 Claude 換動作（思考、讀檔、寫檔、跑終端、上網、派分身、用工具、出錯、完成），等你輸入時講職場梗台詞、偶爾抓蝴蝶／伸懶腰、牽小狗散步，放著 5 分鐘就戴睡帽睡著。純粹紓壓用，看一眼也知道 Claude 正在做什麼。
+Claude Code 側欄裡的一隻像素小橘人：跟著 Claude 換動作（思考、讀檔、寫檔、跑終端、上網、派分身、用工具、出錯、完成），等你輸入時講職場梗台詞、偶爾抓蝴蝶／伸懶腰、牽小狗散步，等太久就跟水豚一起泡溫泉，放著 5 分鐘就戴睡帽睡著。純粹紓壓用，看一眼也知道 Claude 正在做什麼。
 
 > **說明簡報：`intro.html`**（9 頁，有實際動畫）。GitHub 上不會直接顯示，請下載後用瀏覽器開。
 
@@ -53,13 +53,14 @@ claude --plugin-dir /path/to/clawd-pet
 | 工具回傳錯誤 | 抓蟲子 |
 | 這一輪做完 | 搞定！ |
 | 等你輸入 | 每 8 秒一句台詞；每分鐘 15～25 秒間播一段抓蝴蝶或伸懶腰；最後 20 秒遛狗；5 分鐘睡著 |
+| 等超過 2 分鐘 | 講台詞的時段改成頂著毛巾跟水豚泡溫泉 ♨（台詞混進溫泉句），遛狗照舊，5 分鐘睡著 |
 | 思考超過 8 秒 | 也會偷偷抓蝴蝶或伸懶腰，工具一動就停 |
 
 每個動作至少停 3 秒，太快的工具也看得到。所有錯誤一律吞掉，不會擋住 Claude 做事。
 
 ## 自訂台詞
 
-改 `hooks/lines.ts`：一行一句、用單引號包起來，存檔後下一句就換上。分享給別人前，記得拿掉人名和公司名。
+改 `hooks/lines.ts`：一行一句、用單引號包起來，存檔後下一句就換上。泡溫泉時另外混進 `ONSEN_LINES` 的溫泉句。分享給別人前，記得拿掉人名和公司名。
 
 ## 檔案
 
@@ -71,9 +72,9 @@ claude --plugin-dir /path/to/clawd-pet
 | `hooks/pet.test.tsx` | 測試：`claude plugin test <資料夾>` |
 | `assets/` | 動畫圖（每張 33ms，3 列高、每欄 32px）與 `frames.json` |
 | `scripts/render-text.js` | 把台詞畫成圖（macOS，取自 Pixel Buddy） |
-| `tools/` | 重產圖的 Python 腳本：翻轉遛狗圖、遛狗邊緣裁切、抓蝴蝶／伸懶腰動畫 |
+| `tools/` | 重產圖的 Python 腳本：翻轉遛狗圖、遛狗邊緣裁切、抓蝴蝶／伸懶腰動畫、泡溫泉（`build_onsen.py`） |
 | `intro.html` | 說明簡報 |
 
 ## 致謝與授權
 
-動畫圖、部分台詞（簡體轉台灣繁體）、`scripts/render-text.js` 來自 **[Pixel Buddy](https://github.com/buildinpublichub/YAHAClass-Document/tree/main/pixel-buddy)**（作者 buildinpublichub，MIT 授權），授權全文見 `assets/LICENSE-pixel-buddy`。抓蝴蝶、伸懶腰兩段動畫由 `tools/build_idle_extras.py` 以原作角色像素改繪。
+動畫圖、部分台詞（簡體轉台灣繁體）、`scripts/render-text.js` 來自 **[Pixel Buddy](https://github.com/buildinpublichub/YAHAClass-Document/tree/main/pixel-buddy)**（作者 buildinpublichub，MIT 授權），授權全文見 `assets/LICENSE-pixel-buddy`。抓蝴蝶、伸懶腰兩段動畫由 `tools/build_idle_extras.py` 以原作角色像素改繪；泡溫泉的水豚、溫泉是本 mod 原創繪製（`tools/build_onsen.py`），Clawd 取原作角色像素。
