@@ -1,0 +1,37 @@
+{
+  "_comment": "撈信設定範例（全部虛構）。複製成 mail_jobs.json 改成自己的值；帳密不寫在這裡，放 .env。",
+  "llm_cmd": ["claude", "-p"],
+  "llm_input": "stdin",
+  "llm_timeout": 240,
+  "batch": 5,
+  "google_credentials": "google_token.json",
+  "jobs": [
+    {
+      "name": "設備借用",
+      "rcpt": "borrow-support@example.com",
+      "skip_from": ["pm@example.com"],
+      "staff": {"lee@example.com": "小李", "chen@example.com": "阿陳"},
+      "staff_since": "2026-01-05",
+      "staff_subject_kw": "設備借用",
+      "since": "2026-01-05",
+      "spreadsheet_id": "請換成試算表 ID",
+      "tab": "報修問題單",
+      "modules": ["申請", "審核", "歸還", "報表", "帳號", "其他"],
+      "results": ["1待排查", "2處理中", "3待測試", "4待客戶確認", "5待更版", "6已結案"],
+      "senders": "各單位同仁",
+      "module_hint": "只選一個最主要的模組；登入、忘記密碼屬「帳號」；對不上才填「其他」",
+      "context": "某單位內部的設備借用系統（筆電、投影機的申請與審核），使用者寄到客服信箱的信。"
+    },
+    {
+      "name": "會議室預約",
+      "rcpt": "room-support@example.com",
+      "imap_prefix": "IMAP2_",
+      "staff": {"lee@example.com": "小李"},
+      "since": "2026-02-01",
+      "spreadsheet_id": "請換成另一本試算表 ID",
+      "tab": "報修問題單",
+      "modules": "預約／取消／場地管理／其他",
+      "context": "會議室預約系統上線後，使用者寄到客服信箱的信。"
+    }
+  ]
+}

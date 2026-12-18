@@ -28,7 +28,7 @@
     </tr>
     <tr>
       <td valign="top"><a href="./issue-triage"><strong>報修處理</strong></a><br><code>issue-triage</code><br>📖 有說明簡報</td>
-      <td valign="top"><ul><li><strong>一案一頁設定</strong>｜主流程共用，每個專案只填來源、登記表、環境、開單與回覆格式</li><li><strong>人只顧關卡</strong>｜AI 登記、分類附依據、重現、擬草稿；寄信、開單、正式環境寫入一定先給人看</li><li><strong>登記表不寫亂</strong>｜附 xlsx 讀寫腳本：下拉值檢查、只追加、寫前備份寫後讀回；另附 IMAP 未讀／標已讀</li></ul></td>
+      <td valign="top"><ul><li><strong>一案一頁設定</strong>｜主流程共用，每個專案只填來源、登記表、環境、開單與回覆格式</li><li><strong>人只顧關卡</strong>｜AI 登記、分類附依據、重現、擬草稿；寄信、開單、正式環境寫入一定先給人看</li><li><strong>登記表不寫亂</strong>｜附 xlsx 讀寫腳本：下拉值檢查、只追加、寫前備份寫後讀回；另附 IMAP 未讀／標已讀</li><li><strong>建表與撈信</strong>｜一支程式建好問題單＋儀表板（下拉、可否處理公式）；多案撈信把客服信箱來信整理進問題單，寄信給報修人即結案</li></ul></td>
       <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/issue-triage/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/issue-triage.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./issue-triage/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
@@ -104,6 +104,7 @@
 
 ### issue-triage
 
+- **2026-12-18**：新增 `build_issue_tab.py`（讀 JSON 設定建問題單＋儀表板：說明列、下拉、可否處理公式、條件格式、隱藏 AI 欄；`dash` 重建儀表板、`dropdowns` 重設下拉、`--print` 先看不連線）與 `mail_triage.py`（多案撈信：每案自己的客服信箱、試算表、模組清單、起算日與我方處理人員；`--job`／`--dry`／`--since`／`--days`；整理信件的 AI 命令可換）；新增規則：寄信給報修人＝該列結案、回信以客服信箱寄出、兩個人兩個 AI 共用的交接表、第一次做的設定先在測試環境試、一個案有新舊兩套做法時設定頁怎麼寫；設定頁範本、虛構範例、說明簡報（8 頁）同步更新。
 - **2026-12-14**：多人／多台協作規則（撈信以信件 ID 去重、每批前重讀表、動手前先認領、共用帳號先互問）；撈信 `--since` 規則；回信收件＝報修人、副本＝窗口＋客服信箱、個別列加副本、紅字固定提醒句；新增 `reply_body.py`（本文組裝只補沒有 style 的段落，修紅字變黑、寄前核對）與 Apps Script `auto_timestamp.gs`（只打日期自動補時間）；登記表 AI 專用欄隱藏；設定頁範本、虛構範例、說明簡報同步補上。
 - **2026-12-12**：收錄：收件到結案的報修流程、專案設定頁範本與虛構範例、登記表讀寫（tracker.py）與信件夾未讀（mail_unread.py）腳本、說明簡報 `intro.html`（7 頁）。
 

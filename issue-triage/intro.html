@@ -153,7 +153,7 @@ body.scroll .idle .hud{opacity:1}
 [data-title="使用方式"] .fs .t{font-size:22px}
 [data-title="使用方式"] .fs .d{font-size:17px}
 [data-title="使用方式"] .flow{height:330px!important}
-[data-title="常見誤區"] .err > div{font-size:21px;padding:22px 28px}
+[data-title="常見誤區"] .err > div{font-size:21px;padding:17px 28px}
 [data-title="常見誤區"] .err .h{font-size:16px;padding:14px 28px}
 @media (prefers-reduced-motion: reduce){.st{transform:none;transition:opacity 200ms ease}}
 @media (prefers-contrast: more){.card{box-shadow:none;border:1.5px solid #6E6E73}:root{--ink2:#3A3A3C;--ink3:#48484A}}
@@ -186,7 +186,7 @@ body.scroll .idle .hud{opacity:1}
     <div class="row st" style="height:370px">
       <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--ai)">
         <span class="tag ai" style="align-self:flex-start">產出</span><h3>它做什麼</h3>
-        <div class="w">登記、分類附依據<br>上系統重現、擬開單<br>擬回覆、改狀態</div>
+        <div class="w">撈信、登記、分類附依據<br>上系統重現、擬開單<br>擬回覆、改狀態</div>
         <div class="to" style="background:var(--tint-blue);color:var(--ai)">每筆都有依據與狀態</div></div>
       <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--sa)">
         <span class="tag sa" style="align-self:flex-start">適合</span><h3>適合誰</h3>
@@ -228,7 +228,7 @@ body.scroll .idle .hud{opacity:1}
   <div class="body" style="flex-direction:row;gap:18px">
     <div class="st" style="flex:0 0 250px;display:flex;flex-direction:column;gap:10px">
       <div class="ctitle" style="margin:0">這樣說就會觸發</div>
-      <div class="say"><span>「掃一輪報修」</span><span>「這是報修截圖」</span><span>「是 bug 還是設定？」</span><span>「收工對帳」</span></div>
+      <div class="say"><span>「掃一輪報修」</span><span>「撈信」</span><span>「這是報修截圖」</span><span>「是 bug 還是設定？」</span><span>「收工對帳」</span></div>
     </div>
     <div class="st" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">
       <div class="ctitle" style="margin:0">要準備的資料</div>
@@ -273,14 +273,39 @@ body.scroll .idle .hud{opacity:1}
       <div class="arrow">›</div>
       <div class="card fs ai"><div class="k" style="background:var(--ai)">7</div><div class="t">對帳</div><div class="d">改狀態<br>數球在誰手上</div></div>
     </div>
-    <div class="tip st">未讀＝球在我方：回完、併回、不用處理的信都標已讀；多人處理時以登記表狀態為準</div>
-    <div class="tip st">多人共用：動手前先認領，共用帳號登入前先互問；回信寄報修人本人，客服信箱放副本</div>
+    <div class="tip st">寄信給報修人＝結案：已結案、已回信、完成時間一起填；對方再來信另開一列</div>
+    <div class="tip st">多人共用：動手前看「可否處理」先認領；回信用客服信箱寄、收件報修人本人</div>
   </div>
 </section>
 
-<!-- 6 誤區 -->
+<!-- 6 新功能 -->
+<section class="slide" data-title="建表、撈信、結案、交接">
+  <div class="head"><div class="eyebrow st">新功能</div><div class="title st">建表、撈信、結案、交接，一起到位</div>
+    <div class="sub st">兩支腳本＋兩條規則，讓多人多 AI 共用一張問題單</div></div>
+  <div class="body" style="justify-content:space-evenly">
+    <div class="row st" style="height:390px;gap:14px">
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--ai);padding:24px 20px">
+        <span class="tag ai" style="align-self:flex-start">建表</span><h3>問題單＋儀表板</h3>
+        <div class="w">一支程式建好<br>下拉、公式、隱藏欄<br>儀表板全公式</div>
+        <div class="to" style="background:var(--tint-blue);color:var(--ai)">改選項重建儀表板</div></div>
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--ai);padding:24px 20px">
+        <span class="tag ai" style="align-self:flex-start">撈信</span><h3>多案撈信</h3>
+        <div class="w">每案自己的客服信箱<br>AI 整理寫進問題單<br>先 --dry 再正式</div>
+        <div class="to" style="background:var(--tint-blue);color:var(--ai)">信箱唯讀、寫前去重</div></div>
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--hu);padding:24px 20px">
+        <span class="tag hu" style="align-self:flex-start">結案</span><h3>寄信即結案</h3>
+        <div class="w">寄信給報修人<br>＝已結案＋已回信<br>再來信另開一列</div>
+        <div class="to" style="background:var(--tint-orange);color:var(--orange)">未結案＝真的沒回</div></div>
+      <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--sa);padding:24px 20px">
+        <span class="tag sa" style="align-self:flex-start">交接</span><h3>兩人兩 AI 交接表</h3>
+        <div class="w">PM、SA 同一張分頁<br>題號字頭＝回答方<br>AI 代答要本人確認</div>
+        <div class="to" style="background:var(--tint-green);color:var(--sa)">掃問題單時才讀</div></div>
+    </div>
+  </div>
+</section>
+<!-- 7 誤區 -->
 <section class="slide" data-title="常見誤區">
-  <div class="head"><div class="eyebrow st">要注意</div><div class="title st">五個常見誤區</div></div>
+  <div class="head"><div class="eyebrow st">要注意</div><div class="title st">六個常見誤區</div></div>
   <div class="body" style="justify-content:center">
     <div class="card err st">
       <div class="h">錯的做法</div><div class="h">正確做法</div>
@@ -289,17 +314,19 @@ body.scroll .idle .hud{opacity:1}
       <div class="x">改網址看到異常就<b>報 bug</b></div><div class="f">點<b>畫面選單</b>重現再報</div>
       <div class="x">新需求開給工程師、<b>寫預計日</b></div><div class="f">轉 <b>SA 評估</b>，不承諾時程</div>
       <div class="x">批次改設定<b>憑通則全套</b></div><div class="f">逐筆對書面需求<b>原值→新值</b></div>
+      <div class="x">回了信，列卻<b>一直開著</b></div><div class="f"><b>寄信即結案</b>，再來信另開一列</div>
     </div>
   </div>
 </section>
 
-<!-- 7 結束 -->
+<!-- 8 結束 -->
 <section class="slide cover" data-title="結束">
   <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
   <div class="ct">
     <h1 class="st">開始用</h1>
     <p class="st">把 <code>issue-triage</code> 資料夾放進 <code>.claude/skills/</code></p>
     <p class="st" style="margin-top:12px">照 <code>projects/_範本.md</code> 填一頁設定，跟 AI 說「掃一輪報修」</p>
+    <p class="st" style="margin-top:12px">要建表、撈信：複製 <code>scripts/*.example.json</code> 改成自己的值</p>
     <div class="rule st"></div>
   </div>
   <div class="meta st"><span class="glass-chip">細節見資料夾內 SKILL.md 與 projects/ 範例</span></div>
