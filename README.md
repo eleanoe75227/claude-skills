@@ -38,7 +38,7 @@
     </tr>
     <tr>
       <td valign="top"><a href="./pm-weekly-agenda"><strong>PM 週會議程排程</strong></a><br><code>pm-weekly-agenda</code><br>📖 有說明簡報</td>
-      <td valign="top"><ul><li><strong>自動讀表排議程</strong>｜讀重點專案、專案總表、值日生輪值表，列管專案自動對到 PM</li><li><strong>每週一次問齊</strong>｜日期、請假出差、上半場順序、人員異動、值日生代班，開工一次問完</li><li><strong>只新增不覆寫</strong>｜當週議程以新增分頁寫回試算表，同名分頁就中止；當週雲端資料夾先查再建</li></ul></td>
+      <td valign="top"><ul><li><strong>依紅黃綠燈排議程</strong>｜讀專案燈號表與值日生輪值表，紅燈上半場、黃燈下半場、綠燈不報</li><li><strong>每週一次問齊</strong>｜日期、請假出差、上半場順序、人員異動、值日生代班，開工一次問完</li><li><strong>寫入前先看</strong>｜當週議程以新增分頁寫回，同名分頁就中止；專案總表跟著燈號表同步，先列差異、同意才寫</li></ul></td>
       <td align="center" valign="top"><a href="https://htmlpreview.github.io/?https://github.com/eleanoe75227/claude-skills/blob/main/pm-weekly-agenda/intro.html"><img src="./.assets/btn-deck.svg" width="128" height="26" alt="說明簡報 線上看"></a><br><a href="https://github.com/eleanoe75227/claude-skills/raw/main/downloads/pm-weekly-agenda.zip"><img src="./.assets/btn-zip.svg" width="128" height="26" alt="Skill ZIP 下載"></a><br><a href="./pm-weekly-agenda/SKILL.md"><img src="./.assets/btn-doc.svg" width="128" height="26" alt="SKILL.md 說明"></a></td>
     </tr>
     <tr>
@@ -87,7 +87,7 @@
 ## 各 skill 補充
 
 - **notebooklm**：使用前需先安裝並登入：`uv tool install "notebooklm-py[browser]"` → `notebooklm login` → `notebooklm auth check --test --json`。登入憑證存在本機 `~/.notebooklm/`，請各自用自己的 Google 帳號登入，勿互相複製。
-- **pm-weekly-agenda**：第一次使用時 AI 會跟你要四項固定設定（兩份 Google Sheets 連結、簡報共用資料夾、Google OAuth 憑證路徑）；產檔需 openpyxl，寫回試算表需 gspread、google-auth。
+- **pm-weekly-agenda**：第一次使用時 AI 會跟你要五項固定設定（燈號表、輪值表、議程試算表連結、簡報共用資料夾、Google OAuth 憑證路徑）；產檔需 openpyxl，抓燈號表與寫回需 gspread、google-auth。
 - **system-test-screenshot**：第一次使用請依 `roles.py` 開頭說明建立 `.env`（登入網址、欄位 selector、各角色帳密；勿進 git）；需 `pip install playwright pillow python-docx` 與 `playwright install chromium`，Excel 截圖限 macOS。
 - **project-file-index**：只需 Python 3（Windows 安裝時勾選 Add to PATH），PDF 內容讀取可選裝 `pypdf`。
 - **clawd-pet**（mod，不是 skill）：不放進 `.claude/skills/`；解開後用 `claude --plugin-dir <資料夾>` 試用，長期用把路徑加進環境變數 `CLAUDE_CODE_PLUGIN_DIRS`。終端機要能顯示圖片（Ghostty、kitty、cmux 等），細節見資料夾內 README。
@@ -126,6 +126,7 @@
 
 ### pm-weekly-agenda
 
+- **2026-12-23**：改成 116 年新制：每週四開一次會，專案分紅黃綠燈（紅＝上半場、黃＝下半場、綠＝不報）；新增 `fetch_lights.py`（只讀燈號表 A～D 欄）與 `sync_master.py`（專案總表跟著燈號表同步，預設只列差異）；輪值表依年度自動選分頁、停開週會停下來；`push_to_sheet.py` 新增 `--inplace` 就地改寫、固定分頁數自動算。115 年底前的舊制設定照舊可用。說明簡報同步更新。
 - **2026-12-12**：新增說明簡報 `intro.html`（7 頁）。
 - **2026-11-20**：新增 Step 6「把當週議程新增分頁寫回試算表」（`scripts/push_to_sheet.py`，同名分頁中止不覆寫、備註與會議室沿用最近分頁）與當週雲端資料夾「先查再建」規則；config 新增 `upper_label_notes`、`absentees.note`、`upper_proxies` 一人代報多案；`lower_order_override` 漏列時報錯；開頭改為「固定設定」四項，未填先跟使用者索取、已填每次確認。
 - **2026-11-03**：收錄。

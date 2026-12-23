@@ -175,8 +175,8 @@ body.scroll .idle .hud{opacity:1}
     <p class="st">Claude Code skill：pm-weekly-agenda（PM 週會議程）</p>
     <div class="rule st"></div>
     <div class="kpis st">
-      <div class="kpi"><b>2 份表</b><span>議程總表＋值日生輪值表，自動讀</span></div>
-      <div class="kpi"><b>2 支腳本</b><span>產議程分頁、寫回試算表</span></div>
+      <div class="kpi"><b>3 種燈號</b><span>紅上半場、黃下半場、綠不報</span></div>
+      <div class="kpi"><b>3 份表</b><span>燈號表、輪值表、議程試算表</span></div>
       <div class="kpi"><b>只新增</b><span>寫回只加當週分頁，不改既有</span></div>
     </div>
   </div>
@@ -186,16 +186,16 @@ body.scroll .idle .hud{opacity:1}
 <!-- 2 簡介 -->
 <section class="slide" data-title="這是什麼">
   <div class="head"><div class="eyebrow st">簡介</div><div class="title st">值日生排議程，交給 AI 跑完</div>
-    <div class="sub st">重點專案＋專案總表＋輪值表 → 週二、週四正式議程</div></div>
+    <div class="sub st">燈號表＋輪值表 → 每週四正式議程</div></div>
   <div class="body" style="justify-content:space-evenly">
     <div class="row st" style="height:370px">
       <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--ai)">
         <span class="tag ai" style="align-self:flex-start">產出</span><h3>它做什麼</h3>
-        <div class="w">列管專案對到 PM<br>排週二、週四議程<br>新增分頁寫回試算表</div>
+        <div class="w">依燈號分上下半場<br>排週四議程<br>新增分頁寫回試算表</div>
         <div class="to" style="background:var(--tint-blue);color:var(--ai)">主席、值日生、時段自動填</div></div>
       <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--sa)">
         <span class="tag sa" style="align-self:flex-start">適合</span><h3>適合誰</h3>
-        <div class="w">輪到排議程的值日生<br>議程放在 Google 試算表<br>上半場列管、下半場 PM</div>
+        <div class="w">輪到排議程的值日生<br>議程放在 Google 試算表<br>專案有標紅黃綠燈</div>
         <div class="to" style="background:var(--tint-green);color:var(--sa)">每週固定格式的週會</div></div>
       <div class="card route" style="box-shadow:var(--shadow),inset 0 4px 0 var(--hu)">
         <span class="tag hu" style="align-self:flex-start">注意</span><h3>先確認</h3>
@@ -211,15 +211,15 @@ body.scroll .idle .hud{opacity:1}
   <div class="body" style="flex-direction:row;gap:18px">
     <div class="card err st" style="flex:1;align-self:center">
       <div class="h">手排時</div><div class="h">結果</div>
-      <div class="x">列管專案要<b>人工對 PM</b></div><div class="f">漏排，或同一人報兩次</div>
-      <div class="x">主席、值日生<b>另翻輪值表</b></div><div class="f">填錯人、漏主管與會</div>
+      <div class="x">誰要報<b>人工逐案挑</b></div><div class="f">漏排，或綠燈也排進去</div>
+      <div class="x">主席、值日生<b>另翻輪值表</b></div><div class="f">填錯人、漏看停開週</div>
       <div class="x">請假出差<b>各寫各的</b></div><div class="f">標註、排序每週不一</div>
-      <div class="x">值日生<b>已離職</b>沒人代</div><div class="f">會前才發現</div>
+      <div class="x">專案總表<b>沒人更新</b></div><div class="f">跟燈號表越差越多</div>
     </div>
     <div style="flex:0 0 300px;display:flex;flex-direction:column;gap:14px;justify-content:center">
       <div class="card hero st" style="background:var(--tint-orange)"><div class="ctitle" style="margin:0">時段自動算</div>
         <div class="n" style="color:var(--orange)">10<small>分／項</small></div>
-        <div class="l">每項列管專案，兩項就 20 分</div></div>
+        <div class="l">每個紅燈案，兩案就 20 分</div></div>
       <div class="card hero st"><div class="n" style="color:var(--blue)">5<small>件事</small></div>
         <div class="l">每週要問的，開工一次問齊</div></div>
     </div>
@@ -228,7 +228,7 @@ body.scroll .idle .hud{opacity:1}
 
 <!-- 4 用法 -->
 <section class="slide" data-title="怎麼開始">
-  <div class="head"><div class="eyebrow st">用法</div><div class="title st">第一次給四項設定，之後每週一句話</div></div>
+  <div class="head"><div class="eyebrow st">用法</div><div class="title st">第一次給五項設定，之後每週一句話</div></div>
   <div class="body" style="flex-direction:row;gap:18px">
     <div class="st" style="flex:0 0 240px;display:flex;flex-direction:column;gap:10px">
       <div class="ctitle" style="margin:0">這樣說就會觸發</div>
@@ -238,18 +238,19 @@ body.scroll .idle .hud{opacity:1}
       <div class="ctitle" style="margin:0">第一次設定（只給一次）</div>
       <table class="tbl">
         <tr><th>設定</th><th>用途</th></tr>
-        <tr><td>議程來源試算表</td><td>讀列管、總表；寫回</td></tr>
+        <tr><td>專案燈號表</td><td>專案、成員、燈號</td></tr>
+        <tr><td>議程試算表</td><td>寫回、同步總表</td></tr>
         <tr><td>值日生輪值表</td><td>主席、值日生</td></tr>
         <tr><td>PM 簡報共用資料夾</td><td>建當週資料夾</td></tr>
-        <tr><td class="no">OAuth 憑證路徑</td><td>寫回才需要</td></tr>
+        <tr><td class="no">OAuth 憑證路徑</td><td>抓燈號、寫回</td></tr>
       </table>
     </div>
     <div class="st" style="flex:0 0 300px;display:flex;flex-direction:column;gap:10px">
       <div class="ctitle" style="margin:0">每週問齊五件事</div>
       <div class="dec five">
-        <div class="card"><b><i>1</i>會議日期</b><span>週二照開，或併週四</span></div>
+        <div class="card"><b><i>1</i>會議日期</b><span>每週四，停開週不排</span></div>
         <div class="card"><b><i>2</i>請假／出差</b><span>本週誰不在</span></div>
-        <div class="card"><b><i>3</i>上半場順序</b><span>對不到的列管歸誰</span></div>
+        <div class="card"><b><i>3</i>上半場順序</b><span>沒指定照燈號表</span></div>
         <div class="card"><b><i>4</i>人員異動</b><span>離職、要加進來的人</span></div>
         <div class="card"><b><i>5</i>值日生代班</b><span>已離職時誰代</span></div>
       </div>
@@ -259,23 +260,23 @@ body.scroll .idle .hud{opacity:1}
 
 <!-- 5 使用方式 -->
 <section class="slide" data-title="使用方式">
-  <div class="head"><div class="eyebrow st">使用方式</div><div class="title st">六步排完，你只確認清單</div>
+  <div class="head"><div class="eyebrow st">使用方式</div><div class="title st">六步排完，你只看差異</div>
     <div class="legend st" style="margin-top:10px"><span class="tag ai">AI 做</span><span class="tag hu">人判斷</span></div></div>
   <div class="body" style="top:170px;justify-content:space-evenly">
     <div class="flow st" style="height:290px">
-      <div class="card fs ai"><div class="k" style="background:var(--ai)">1</div><div class="t">讀來源</div><div class="d">下載兩份表<br>認出各分頁</div></div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">1</div><div class="t">讀來源</div><div class="d">輪值表、燈號表<br>停開週就停</div></div>
       <div class="arrow">›</div>
-      <div class="card fs ai"><div class="k" style="background:var(--ai)">2</div><div class="t">比對上半場</div><div class="d">列管專案<br>對到 PM</div></div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">2</div><div class="t">比對總表</div><div class="d">專案總表<br>列出差異</div></div>
       <div class="arrow">›</div>
-      <div class="card fs hu"><div class="k" style="background:var(--hu)">3</div><div class="t">確認清單</div><div class="d">順序、請假<br>主席、值日生</div></div>
+      <div class="card fs hu"><div class="k" style="background:var(--hu)">3</div><div class="t">看差異</div><div class="d">同意才<br>同步總表</div></div>
       <div class="arrow">›</div>
-      <div class="card fs ai"><div class="k" style="background:var(--ai)">4</div><div class="t">產議程</div><div class="d">腳本產<br>週二、週四分頁</div></div>
+      <div class="card fs ai"><div class="k" style="background:var(--ai)">4</div><div class="t">產議程</div><div class="d">紅燈上半場<br>黃燈下半場</div></div>
       <div class="arrow">›</div>
       <div class="card fs ai"><div class="k" style="background:var(--ai)">5</div><div class="t">當週資料夾</div><div class="d">先查再建<br>不重複開</div></div>
       <div class="arrow">›</div>
       <div class="card fs ai"><div class="k" style="background:var(--ai)">6</div><div class="t">寫回試算表</div><div class="d">新增分頁<br>讀回比對</div></div>
     </div>
-    <div class="tip st">有列管專案的人，整週只在週四上半場報告；週二和下半場不再重複列</div>
+    <div class="tip st">同一人有紅燈也有黃燈：上半場報紅燈案，下半場再列黃燈案</div>
   </div>
 </section>
 
@@ -286,10 +287,10 @@ body.scroll .idle .hud{opacity:1}
     <div class="card err st">
       <div class="h">錯的做法</div><div class="h">正確做法</div>
       <div class="x">拿 Drive 上的 <b>xlsx 檔</b>當來源寫回</div><div class="f">先轉存成<b>原生 Google 試算表</b></div>
-      <div class="x">讀不到就<b>找別份同名檔</b>代替</div><div class="f">回頭<b>確認連結</b>，不自己換</div>
+      <div class="x">沒看差異就<b>同步總表</b></div><div class="f">先列差異，<b>同意才寫入</b></div>
       <div class="x">試算表已有<b>同名分頁</b>就覆寫</div><div class="f">腳本<b>整批中止</b>，先問人</div>
       <div class="x">直接<b>再建一個</b>當週資料夾</div><div class="f">先查另一位值日生<b>建好沒</b></div>
-      <div class="x">主席剛好也要報告，<b>以為會自動排除</b></div><div class="f">腳本不處理，<b>開工先確認</b></div>
+      <div class="x">沒看到燈號就<b>自己推</b></div><div class="f">停下來<b>問使用者</b></div>
     </div>
   </div>
 </section>
@@ -300,7 +301,7 @@ body.scroll .idle .hud{opacity:1}
   <div class="ct">
     <h1 class="st">開始用</h1>
     <p class="st">把 <code>pm-weekly-agenda</code> 資料夾放進 <code>.claude/skills/</code></p>
-    <p class="st" style="margin-top:12px">第一次給四項設定，之後說「排這週PM會議議程」</p>
+    <p class="st" style="margin-top:12px">第一次給五項設定，之後說「排這週PM會議議程」</p>
     <div class="rule st"></div>
   </div>
   <div class="meta st"><span class="glass-chip">細節見資料夾內 SKILL.md 與 template/</span></div>
