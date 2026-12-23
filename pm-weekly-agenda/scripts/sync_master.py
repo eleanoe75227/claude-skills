@@ -7,7 +7,7 @@
   python3 sync_master.py --go            # 真的寫入（使用者看過差異同意後才用）
 
 欄位對應：總表 A 報告人、專案＝燈號表 B；B 專案類型＝燈號表 C 專案組別；C 專案目標＝燈號表 D 專案類型；D＝燈號。
-- 燈號表的專案組別／專案類型是空白時，沿用總表同一專案原本的值，不清掉。
+- 燈號表的專案組別／專案類型是空白、或專案沒寫成員時，沿用總表同一專案原本的值，不清掉。
 - PM 名稱用議程慣用寫法、專案名稱裡的內部備註會拿掉（規則同 generate_agenda.py）。
 - 版面是單一段「週四報告(正常)」，PM 順序照燈號表。
 - --go 只改這一張分頁的 A～D 欄，寫前把原內容備份到 --backup-dir（預設目前資料夾的 專案總表備份/）；其他欄、其他分頁不動。
@@ -81,12 +81,15 @@ def plan(light_rows, master_rows):
                 d=f"{it['sheet_light']}燈" if "sheet_light" in it else "") for pm, its in groups for it in its]
     old = parse_master(master_rows)
     pairs, added, removed = match(old, new)
-    diff = {k: [] for k in ("新增", "刪除", "改名", "改成員", "換PM", "類型或目標變動", "沿用總表原值", "燈號變動", "拿掉內部備註")}
+    diff = {k: [] for k in ("新增", "刪除", "改名", "改成員", "換PM", "沿用總表成員", "類型或目標變動", "沿用總表原值", "燈號變動", "拿掉內部備註")}
     for o, n in pairs:
         (on, om), (nn, nm) = split_members(o["raw"]), split_members(n["raw"])
         if on != nn:
             diff["改名"].append(f"{n['pm']}｜{on} → {nn}")
-        if om != nm:
+        if om and not nm:
+            n["raw"] += f"：{om}"
+            diff["沿用總表成員"].append(f"{n['pm']}｜{nn}｜{om}")
+        elif om != nm:
             diff["改成員"].append(f"{n['pm']}｜{nn}｜{om or '（無）'} → {nm or '（無）'}")
         if o["pm"] != n["pm"]:
             diff["換PM"].append(f"{nn}｜{o['pm']} → {n['pm']}")
